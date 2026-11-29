@@ -4,7 +4,7 @@ const OPT={lokasi:CFG.locs||['MGT','BTR','AREA 2','AREA 4'],waktu:['Pra Proses',
 const AUTO={'MGT':['12 AS',4],'BTR':['12 DJAJA',2],'AREA 2':['12 AS',8],'AREA 4':['12 AS',4]};
 const PIN=['Implementasi 10btg/15 menit','Cek setting gilingan','Cek Wiwiran/Glue Tank','Penempatan Ambri','Kebersihan Tools','Pemerataan Tbk (UH s/d UB)','Cek Area Talipan','Cek Area UH UB'];
 const isNbk=l=>l==='AREA 2'||l==='AREA 4',idMax=l=>isNbk(l)?2:4,idShort=l=>isNbk(l)?'NBK':'ID';
-const devId=(()=>{try{let d=localStorage.getItem(KP+'devid');if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem(KP+'devid',d)}return d}catch(e){return 'd-lokal'}})();
+const devId=(()=>{try{let d=localStorage.getItem(KP+'devid')||localStorage.getItem('vp_devid');if(d&&!localStorage.getItem(KP+'devid'))localStorage.setItem(KP+'devid',d);if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem(KP+'devid',d)}return d}catch(e){return 'd-lokal'}})();
 let adm=false;try{adm=localStorage.getItem(KP+'adm')==='1'}catch(e){}
 const isAdm=()=>adm,ADM_H='a8177f2dc11f8469028b20f57550e043391a95c719906d405120187a2cb5463b';let admAsk=false;
 async function admLogin(){const v=((document.getElementById('admc')||{}).value||'').trim();try{const h=await sha(v),h2=await sha(v.toUpperCase());if(h===ADM_H||(CFG.adm&&(h===CFG.adm||h2===CFG.adm))){adm=true;try{localStorage.setItem(KP+'adm','1')}catch(e){}admAsk=false;paintSt();render(true);toast('Mode Admin aktif',2200)}else toast('Kode admin salah',2200)}catch(e){toast('Kode tidak bisa diverifikasi (butuh koneksi https)',3200)}}
@@ -396,7 +396,7 @@ return zipX([['[Content_Types].xml',XH+'<Types xmlns="http://schemas.openxmlform
 ['xl/worksheets/sheet1.xml',sheetX(s1)],['xl/worksheets/sheet2.xml',sheetX(s2,f2)],['xl/worksheets/sheet3.xml',sheetX(s3,f3)],['xl/worksheets/sheet4.xml',sheetX(s4)]])}
 async function xl(){try{await saveBlob(fname('xlsx'),xlsxBlob());toast('Save Success ✓')}catch(e){toast('Gagal membuat Excel')}}
 function guessDev(){const u=navigator.userAgent,m=u.match(/;\s*([^;)]+?)\s+Build/)||u.match(/Android[^;]*;\s*([^;)]+)\)/);let d=m?m[1].trim():/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':'HP';return d==='K'||!d?'HP':d}
-function devName(){let d='';try{d=localStorage.getItem(KP+'dev')||''}catch(e){}return d||guessDev()}
+function devName(){let d='';try{d=localStorage.getItem(KP+'dev')||localStorage.getItem('vp_dev')||''}catch(e){}return d||guessDev()}
 function fname(x){const n=new Date();return today()+'_'+devName().replace(/[^\w-]+/g,'-')+'_'+pad(n.getHours())+'-'+pad(n.getMinutes())+'-'+pad(n.getSeconds())+'.'+(x||'csv')}
 async function csv(){try{await saveBlob(fname(),csvBlob());toast('Save Success ✓')}catch(e){toast('Gagal membuat CSV')}}
 function makeImage(){const rs=fr().filter(isVP),T=tally(rs),W=1080,H=1750,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');

@@ -1,4 +1,4 @@
-const C='vp-area2-v2',A=['area2.html','config-area2.js','manifest-area2.json','icon-area2-192.png','icon-area2-512.png','app.js','style.css'];
+const C='vp-area2-v3',A=['area2.html','config-area2.js','manifest-area2.json','icon-area2-192.png','icon-area2-512.png','app.js','style.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('vp-area2-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;
