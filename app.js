@@ -1,4 +1,4 @@
-const KP='vp_'+CFG.key+'_';let DB;const MULTI=!!CFG.fbs,got2={};let busy2=false;
+const KP='vp_'+CFG.key+'_';let DB;const MULTI=!!CFG.fbs;let munsub=[],mper={},mtimer=null,mkey='';
 
 const OPT={lokasi:CFG.locs||['MGT','BTR','AREA 2','AREA 4'],waktu:['Pra Proses','In Proses','End Proses'],periode:['Batch 1','Batch 2','Batch 3'],ver:['PPRK','KANIT','KAUR','Mandor']};
 const AUTO={'MGT':['12 AS',4],'BTR':['12 DJAJA',2],'AREA 2':['12 AS',8],'AREA 4':['12 AS',4]};
@@ -153,7 +153,7 @@ const sev=p=>p<=5?'ok':p<=15?'warn':'bad';
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 function setR(n){if(n===0){if(col&&loadFrom!==''){if(!confirm('Memuat SEMUA data akan membaca seluruh database dan memakai kuota baca harian. Lanjutkan?'))return;loadFrom='';listen();toast('Memuat semua data…',2500)}flt.from='';flt.to=''}else{flt.to=today();flt.from=ago(n-1)}render(true);dlh()}
 const rOn=n=>n===0?(!flt.from&&!flt.to):(flt.to===today()&&flt.from===ago(n-1));
-let loadFrom=ago(30),unsub=null;flt.from=today();flt.to=today();
+let loadFrom=ago(30),unsub=null;flt.from=MULTI?ago(6):today();flt.to=today();
 function listen(){if(!col)return;if(unsub)unsub();unsub=(loadFrom?col.where('tanggal','>=',loadFrom):col).onSnapshot({includeMetadataChanges:true},sn=>{rows=sn.docs.map(d=>({id:d.id,...d.data()}));cache();
 status(!sn.metadata.fromCache,sn.metadata.fromCache?'Offline · tersimpan di HP':(sn.metadata.hasPendingWrites?'Menyinkron…':'Online'));if(tab!=='input')render()},e=>status(false,'offline'))}
 function need(f){if(!col||!loadFrom||!f||f>=loadFrom)return;loadFrom=f;listen();toast('Memuat data lama…',2500)}
@@ -229,7 +229,7 @@ function lt(a,d,z){a=a.slice(-14);if(a.length<2)return '<div class="sub">Butuh m
 return `<svg viewBox="0 0 320 130" width="100%"><path d="M${pt.map(p=>p.join(',')).join(' L')}" fill="none" stroke="var(--gold)" stroke-width="2.5"/>${pt.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--gold)"/><text x="${p[0]}" y="${p[1]-8}" font-size="8.5" text-anchor="middle" fill="var(--mu)">${a[i].v.toFixed(d)}</text>`).join('')}<text x="16" y="124" font-size="9" fill="var(--mu)">${fd(a[0].k)}</text><text x="304" y="124" font-size="9" text-anchor="end" fill="var(--mu)">${fd(a[a.length-1].k)}</text></svg>`}
 function shareCard(){return `<div class="card"><div class="lb">Bagikan &amp; Unduh</div><div class="sub" style="margin-bottom:6px">Nama perangkat (dipakai pada nama file)</div><input value="${esc(devName())}" onchange="try{localStorage.setItem(KP+'dev',this.value.trim())}catch(e){}" style="margin-bottom:12px"><button class="btn" style="margin-bottom:8px" onclick="xl()">Unduh Excel (4 sheet)</button><button class="btn g" style="margin-bottom:8px" onclick="csv()">Unduh CSV (1 file, semua laporan)</button>${adm?`<button class="btn g" style="margin-bottom:8px" onclick="expJ()">Ekspor cadangan (JSON)</button><input type="file" id="impf" accept=".json" style="display:none" onchange="impJ(this.files[0])"><button class="btn g" style="margin-bottom:8px" onclick="document.getElementById('impf').click()">Impor cadangan (JSON)</button>`:''}<button class="btn wa" onclick="shareWA()">Kirim ke WhatsApp (gambar + deskripsi + Excel)</button></div>`}
 let dl='Verifikasi Proses';
-function lapTabs(){const sh={'Verifikasi Proses':'Verifikasi','Durasi Ambri/Sap':'Ambri/Sap'};return `<div class="tabs">${['Verifikasi Proses','OS','IPQC','Premium','Durasi Ambri/Sap'].map(v=>`<button class="chip ${dl===v?'on':''}" onclick="dl='${esc(v)}';render(true)">${sh[v]||v}</button>`).join('')}</div>`}
+function lapTabs(){const sh={'Verifikasi Proses':'Verifikasi','Durasi Ambri/Sap':'Ambri/Sap'};return `<div class="tabs">${['Verifikasi Proses','OS','IPQC','Premium','Durasi Ambri/Sap'].map(v=>`<button class="chip ${dl===v?'on':''}" onclick="dl='${esc(v)}';render(true);dlh()">${sh[v]||v}</button>`).join('')}</div>`}
 function vDash(){return lapTabs()+(dl==='OS'?vDashOS():dl==='IPQC'?vDashIPQC():dl==='Premium'?vDashPM():dl==='Durasi Ambri/Sap'?vDashDA():vDashVP())}
 const sdv=a=>{const n=a.length;if(n<2)return 0;const m=a.reduce((s,x)=>s+x,0)/n;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(n-1))};
 function vDashOS(){const a=osList(fr());if(!a.length)return dashFilter()+'<div class="card sub">Belum ada laporan OS (berat) pada filter ini.</div>'+shareCard();
@@ -304,7 +304,7 @@ effD=r=>{const t=r.tanggal||today(),h=HARI.indexOf(r.hari);if(h<0)return t;let d
 inWk=r=>{const m=wkMon(),e=effD(r);return e>=m&&e<=ad(m,6)};
 function daWeekly(a){const LK=OPT.lokasi,mon=wkMon(),L=a.filter(x=>x.r.lokasi===daLk),dc=x=>HARI.indexOf(x.r.hari),
   hd=HARI.map((h,i)=>`<th>${h.slice(0,3)}<br><small>${+ad(mon,i).slice(8)}</small></th>`).join(''),
-  lk=`<div class="lb">Lokasi</div><div class="g4">${LK.map(l=>`<button class="chip ${daLk===l?'on':''}" onclick="daLk='${l}';daId='';render(true)">${l}</button>`).join('')}</div>`;
+  lk=LK.length<2?'':`<div class="lb">Lokasi</div><div class="g4">${LK.map(l=>`<button class="chip ${daLk===l?'on':''}" onclick="daLk='${l}';daId='';render(true)">${l}</button>`).join('')}</div>`;
   if(!L.length)return `<div class="card">${lk}<div class="sub" style="margin-top:10px">Belum ada data Durasi Ambri/Sap untuk ${daLk} pada minggu ini.</div></div>`;
   const g={};L.forEach(x=>{const o=g[x.id]=g[x.id]||{id:x.id,d:HARI.map(()=>[]),all:[]};if(x.tot!=null){const k=dc(x);if(k>=0)o.d[k].push(x.tot);o.all.push(x.tot)}});
   const T=Object.values(g).filter(o=>o.all.length).sort((x,y)=>av(y.all)-av(x.all)),allT=T.flatMap(o=>o.all);
@@ -334,7 +334,7 @@ const body=pmDm==='Lokasi'?tb(top3(x=>x.r.lokasi,99)):pmDm==='ID'?`<div class="s
 return `<div class="card"><div class="lb">3 Defect terbanyak (qty reject)</div><div class="chip-row chips">${['Keseluruhan','Lokasi','ID'].map(v=>`<button class="chip ${pmDm===v?'on':''}" onclick="pmDm='${v}';render(true)">${v}</button>`).join('')}</div><div style="margin-top:8px">${body}</div></div>`}
 function dashFilter(){return `<div class="card dcf"><div class="lb">Periode data</div><div class="g4">${[[1,'Hari ini'],[7,'7 hari'],[30,'30 hari'],[0,'Semua']].map(([n,l])=>`<button class="chip ${rOn(n)?'on':''}" onclick="setR(${n})">${l}</button>`).join('')}</div>
 <div class="row2" style="margin-top:10px"><input type="date" value="${flt.from}" onchange="flt.from=this.value;need(flt.from);render(true);dlh()"><input type="date" value="${flt.to}" onchange="flt.to=this.value;render(true);dlh()"></div>
-<div class="lb">Lokasi</div><div class="g5">${['',...OPT.lokasi].map(l=>`<button class="chip ${flt.lokasi===l?'on':''}" onclick="flt.lokasi='${l}';render(true)">${l||'Semua'}</button>`).join('')}</div>${MULTI?'<button class="btn g" style="margin-top:6px;padding:7px;font-size:12px" onclick="mload(flt.from,flt.to,true)">Perbarui data 4 lokasi</button>':`<div class="sub" style="margin-top:5px;font-size:10.5px">Data dimuat: ${loadFrom?'sejak '+fd(loadFrom):'semua'}</div>`}</div>`}
+${OPT.lokasi.length>1?`<div class="lb">Lokasi</div><div class="g5">${['',...OPT.lokasi].map(l=>`<button class="chip ${flt.lokasi===l?'on':''}" onclick="flt.lokasi='${l}';render(true)">${l||'Semua'}</button>`).join('')}</div>`:''}${MULTI?'<div class="sub" style="margin-top:5px;font-size:10.5px">Real-time dari 4 lokasi</div>':`<div class="sub" style="margin-top:5px;font-size:10.5px">Data dimuat: ${loadFrom?'sejak '+fd(loadFrom):'semua'}</div>`}</div>`}
 const dr=()=>rows.filter(r=>(!df.from||r.tanggal>=df.from)&&(!df.to||r.tanggal<=df.to)&&(!df.lokasi||r.lokasi===df.lokasi)&&(!df.ver||r.verifikator===df.ver)&&(!df.batch||r.periode===df.batch)&&(!df.lap||lapOf(r)===df.lap));
 function dataFilter(){const o=(arr,k,all)=>`<select onchange="df.${k}=this.value;render(true)"><option value="">${all}</option>${arr.map(v=>`<option ${df[k]===v?'selected':''}>${v}</option>`).join('')}</select>`;
 return `<div class="card"><div class="row2"><div><div class="lb" style="margin:0 0 4px">Dari</div><input type="date" value="${df.from}" onchange="df.from=this.value;need(df.from);render(true)"></div><div><div class="lb" style="margin:0 0 4px">Sampai</div><input type="date" value="${df.to}" onchange="df.to=this.value;render(true)"></div></div>
@@ -431,11 +431,11 @@ async function impJ(f){if(!f||!adm||!DB||!col)return toast('Impor hanya untuk ad
     const m=new Map(rows.map(r=>[r.id,r]));L.forEach(x=>m.set(x.id,x));rows=[...m.values()];cache();render(true);toast('Impor selesai: '+n+' data',4500)
   }catch(e){toast('Gagal impor: '+(e.message||e.code),5000)}}
 
-const dlh=()=>{if(MULTI)mload(flt.from,flt.to)},dlw=()=>{if(MULTI&&daH)mload(wkMon(),ad(wkMon(),12))};
-async function initMulti(){try{CFG.fbs.forEach(x=>{x.db=firebase.initializeApp(x.fb,x.loc).firestore()});document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.t!=='dash')b.style.display='none'});status(true,'Online');render();mload(flt.from,flt.to)}catch(e){status(false,'Gagal terhubung')}}
-async function mload(from,to,force){if(!MULTI||busy2)return;const key=(from||'')+'|'+(to||'');if(!force&&got2[key]&&Date.now()-got2[key]<300000)return;
-  if(!from&&!to&&!confirm('Memuat SEMUA data dari semua lokasi akan membaca banyak dokumen. Lanjutkan?'))return;
-  busy2=true;toast('Memuat data semua lokasi…',2000);
-  try{const all=await Promise.all(CFG.fbs.map(async x=>{let q=x.db.collection('verifikasi');if(from)q=q.where('tanggal','>=',from);if(to)q=q.where('tanggal','<=',to);const sn=await q.get();return sn.docs.map(d=>({id:x.loc+':'+d.id,...d.data()}))}));
-    const inR=r=>(!from||r.tanggal>=from)&&(!to||r.tanggal<=to);rows=[...rows.filter(r=>!inR(r)),...all.flat()];got2[key]=Date.now();status(true,'Online')}catch(e){toast('Gagal memuat: '+(e.code||e.message),4000)}
-  busy2=false;render(true)}
+const dlh=()=>{if(MULTI)mlisten()},dlw=dlh;
+function mrange(){let from=flt.from,to=flt.to;if(dl==='Durasi Ambri/Sap'&&daH){const w=wkMon(),w2=ad(w,12);if(from&&w<from)from=w;if(to&&w2>to)to=w2}return[from,to]}
+function mlisten(){if(!MULTI)return;const [from,to]=mrange(),key=(from||'')+'|'+(to||'');if(mkey===key)return;
+  if(!from&&!to&&!confirm('Mode real-time untuk SEMUA data membaca banyak dokumen. Lanjutkan?')){flt.from=ago(6);flt.to=today();render(true);return}
+  mkey=key;munsub.forEach(f=>f());munsub=[];mper={};
+  CFG.fbs.forEach(x=>{let q=x.db.collection('verifikasi');if(from)q=q.where('tanggal','>=',from);if(to)q=q.where('tanggal','<=',to);
+    munsub.push(q.onSnapshot(sn=>{mper[x.loc]=sn.docs.map(d=>({id:x.loc+':'+d.id,...d.data()}));clearTimeout(mtimer);mtimer=setTimeout(()=>{rows=Object.values(mper).flat();status(true,'Online · real-time');render(true)},250)},e=>status(false,'Gagal terhubung '+x.loc)))})}
+async function initMulti(){try{CFG.fbs.forEach(x=>{x.db=firebase.initializeApp(x.fb,x.loc).firestore()});document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.t!=='dash')b.style.display='none'});status(true,'Online');render();mlisten()}catch(e){status(false,'Gagal terhubung')}}
