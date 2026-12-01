@@ -221,22 +221,20 @@ const WFV={TS:15,PAK:35,KL:80,BTS:35,ATSP:35,ATSL:35,AT:40,UTR:35,'Ambri Sobek':
  PLAN={VP:{Mandor:[6,12]},OS:{KAUR:[12,6],PPRK:[12,6]}},LAPK={VP:'Verifikasi Proses',OS:'OS & IPQC'};
 const ok80=v=>v==null||isNaN(v)?'':v>=80?'ok':'bad',osT=v=>v==null||isNaN(v)?'':` style="color:${v>=80?'var(--ok)':'var(--bad)'};font-weight:700"`,
  isAll=()=>MULTI&&OPT.lokasi.length>1&&!flt.lokasi,GRP=[['BTR',['BTR']],['MGT · AREA 2 · AREA 4',['MGT','AREA 2','AREA 4']]],TNKV=['KAUR','PPRK','Mandor'],tx=MULTI?' tnkx':'',
- TNKCSS=`.card.tnkx{background:#f7f3ea;border:1px solid #e3dccb;color:#2d3748;padding:9px 10px}
-.tnkx .lb{color:#a67c2e;font-weight:800;letter-spacing:.5px;text-transform:uppercase;font-size:10.5px;margin:0 0 4px}
-.tnkx .tg0{color:#a67c2e;font-weight:800;letter-spacing:.6px;text-transform:uppercase;font-size:9.5px;margin:7px 0 4px}
+ TNKCSS=`.card.tnkx{padding:9px 10px}
+.tnkx .lb{font-size:10.5px;margin:0 0 4px}
+.tnkx .tg0{font-size:9.5px;margin:7px 0 4px}
 .tnkx .tls{display:grid;gap:5px}.tnkx .t1{grid-template-columns:1fr}.tnkx .t2{grid-template-columns:repeat(2,1fr)}.tnkx .t4{grid-template-columns:repeat(4,1fr)}
-.tnkx .tl{background:#ece6d6;border:1px solid #d9d0ba;border-radius:9px;padding:5px 3px;text-align:center;display:flex;flex-direction:column;gap:1px}
-.tnkx .tl small{font-size:9px;font-weight:700;color:#5b6b7f;text-transform:uppercase}
-.tnkx .tl b{font-size:18px;line-height:1.1;font-weight:800}
-.tnkx .tl i{font-style:normal;font-size:8.5px;color:#6b7280}
-.tnkx .ok{color:#1f9d72}.tnkx .bad{color:#d64045}
+.tnkx .tl{border-radius:9px;padding:5px 3px;text-align:center;display:flex;flex-direction:column;gap:1px}
+.tnkx .tl small{font-size:9px}
+.tnkx .tl b{font-size:18px;line-height:1.1}
+.tnkx .tl i{font-style:normal;font-size:8.5px}
 .tnkx table{width:100%;border-collapse:collapse}
-.tnkx th{font-size:9px;color:#5b6b7f;text-transform:uppercase;text-align:center;padding:4px 2px;border-bottom:1px solid #d9d0ba;background:transparent}
-.tnkx td{padding:4px 2px;text-align:center;font-weight:700;font-size:11px;border-bottom:1px dashed #d9d0ba}
+.tnkx th{font-size:9px;text-align:center;padding:4px 2px}
+.tnkx td{padding:4px 2px;text-align:center;font-weight:700;font-size:11px}
 .tnkx td:first-child,.tnkx th:first-child{text-align:left}
-.tnkx td:first-child{color:#2d3748}
-.tnkx td.tp{text-align:left;font-weight:500;font-size:10px;color:#2d3748}
-.tnkx tr.tgt td{background:#ece6d6}`;
+.tnkx td.tp{text-align:left;font-weight:500;font-size:10px}
+.tnkx tr.tgt td{background:rgba(128,128,128,.14)}`;
 function osList(rs){return rs.filter(r=>lapOf(r)==='OS & IPQC').flatMap(r=>(r.os||[]).map(x=>{const num=v=>/^\d/.test(v||''),b=nB(x.berat),h=num(x.uh)?nB(x.uh):null,u=num(x.ub)?nB(x.ub):null;return{r,b,h,u,cb:cat('os',r.lokasi,b),bk:bcat(r.lokasi,b),ch:dcat('uh',r.lokasi,x.uh),cu:dcat('ub',r.lokasi,x.ub),v:[...new Set(x.v||[])],vr:x.v||[]}}))}
 function tnk(a){const n=a.length,cv={},cb={KPH:0,KPL:0,RKL:0,RKH:0};a.forEach(x=>{x.vr.forEach(d=>cv[d]=(cv[d]||0)+1);if(x.bk)cb[x.bk]++});
   const nh=a.filter(x=>x.ch).length,nu=a.filter(x=>x.cu).length,ct=(k,v)=>a.filter(x=>x[k]===v).length,dv=(c,w,m)=>m?c*w/m:null,tp=Object.entries(cv).map(([d,c])=>({d,v:c*(WFV[d]||0)/n})).sort((x,y)=>y.v-x.v),kph=dv(cb.KPH,100,n),kpl=dv(cb.KPL,50,n),rkl=dv(cb.RKL,50,n),rkh=dv(cb.RKH,100,n);
