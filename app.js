@@ -221,21 +221,21 @@ const WFV={TS:15,PAK:35,KL:80,BTS:35,ATSP:35,ATSL:35,AT:40,UTR:35,'Ambri Sobek':
  PLAN={VP:{Mandor:[6,12]},OS:{KAUR:[12,6],PPRK:[12,6]}},LAPK={VP:'Verifikasi Proses',OS:'OS & IPQC'};
 const ok80=v=>v==null||isNaN(v)?'':v>=80?'ok':'bad',osT=v=>v==null||isNaN(v)?'':` style="color:${v>=80?'var(--ok)':'var(--bad)'};font-weight:700"`,
  isAll=()=>MULTI&&OPT.lokasi.length>1&&!flt.lokasi,GRP=[['BTR',['BTR']],['MGT · AREA 2 · AREA 4',['MGT','AREA 2','AREA 4']]],TNKV=['KAUR','PPRK','Mandor'],tx=MULTI?' tnkx':'',
- TNKCSS=`.card.tnkx{background:#f7f3ea;border:1px solid #e3dccb;color:#2d3748}
-.tnkx .lb{color:#a67c2e;font-weight:800;letter-spacing:.6px;text-transform:uppercase;font-size:12px}
-.tnkx .tg0{color:#a67c2e;font-weight:800;letter-spacing:.6px;text-transform:uppercase;font-size:11.5px;margin:12px 0 6px}
-.tnkx .tls{display:grid;gap:8px}.tnkx .t1{grid-template-columns:1fr}.tnkx .t2{grid-template-columns:repeat(2,1fr)}.tnkx .t4{grid-template-columns:repeat(4,1fr)}
-.tnkx .tl{background:#ece6d6;border:1px solid #d9d0ba;border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:3px}
-.tnkx .tl small{font-size:11px;font-weight:700;color:#5b6b7f;text-transform:uppercase}
-.tnkx .tl b{font-size:26px;line-height:1.1;font-weight:800}
-.tnkx .tl i{font-style:normal;font-size:10.5px;color:#6b7280}
+ TNKCSS=`.card.tnkx{background:#f7f3ea;border:1px solid #e3dccb;color:#2d3748;padding:9px 10px}
+.tnkx .lb{color:#a67c2e;font-weight:800;letter-spacing:.5px;text-transform:uppercase;font-size:10.5px;margin:0 0 4px}
+.tnkx .tg0{color:#a67c2e;font-weight:800;letter-spacing:.6px;text-transform:uppercase;font-size:9.5px;margin:7px 0 4px}
+.tnkx .tls{display:grid;gap:5px}.tnkx .t1{grid-template-columns:1fr}.tnkx .t2{grid-template-columns:repeat(2,1fr)}.tnkx .t4{grid-template-columns:repeat(4,1fr)}
+.tnkx .tl{background:#ece6d6;border:1px solid #d9d0ba;border-radius:9px;padding:5px 3px;text-align:center;display:flex;flex-direction:column;gap:1px}
+.tnkx .tl small{font-size:9px;font-weight:700;color:#5b6b7f;text-transform:uppercase}
+.tnkx .tl b{font-size:18px;line-height:1.1;font-weight:800}
+.tnkx .tl i{font-style:normal;font-size:8.5px;color:#6b7280}
 .tnkx .ok{color:#1f9d72}.tnkx .bad{color:#d64045}
 .tnkx table{width:100%;border-collapse:collapse}
-.tnkx th{font-size:10.5px;color:#5b6b7f;text-transform:uppercase;text-align:center;padding:6px 4px;border-bottom:1px solid #d9d0ba;background:transparent}
-.tnkx td{padding:7px 4px;text-align:center;font-weight:700;font-size:12.5px;border-bottom:1px dashed #d9d0ba}
+.tnkx th{font-size:9px;color:#5b6b7f;text-transform:uppercase;text-align:center;padding:4px 2px;border-bottom:1px solid #d9d0ba;background:transparent}
+.tnkx td{padding:4px 2px;text-align:center;font-weight:700;font-size:11px;border-bottom:1px dashed #d9d0ba}
 .tnkx td:first-child,.tnkx th:first-child{text-align:left}
 .tnkx td:first-child{color:#2d3748}
-.tnkx td.tp{text-align:left;font-weight:500;font-size:11px;color:#2d3748}
+.tnkx td.tp{text-align:left;font-weight:500;font-size:10px;color:#2d3748}
 .tnkx tr.tgt td{background:#ece6d6}`;
 function osList(rs){return rs.filter(r=>lapOf(r)==='OS & IPQC').flatMap(r=>(r.os||[]).map(x=>{const num=v=>/^\d/.test(v||''),b=nB(x.berat),h=num(x.uh)?nB(x.uh):null,u=num(x.ub)?nB(x.ub):null;return{r,b,h,u,cb:cat('os',r.lokasi,b),bk:bcat(r.lokasi,b),ch:dcat('uh',r.lokasi,x.uh),cu:dcat('ub',r.lokasi,x.ub),v:[...new Set(x.v||[])],vr:x.v||[]}}))}
 function tnk(a){const n=a.length,cv={},cb={KPH:0,KPL:0,RKL:0,RKH:0};a.forEach(x=>{x.vr.forEach(d=>cv[d]=(cv[d]||0)+1);if(x.bk)cb[x.bk]++});
@@ -349,9 +349,9 @@ const dia=()=>`<div class="card">${lgd('Kecil','Standar','Besar')}${mi([['Jumlah
 <div class="card">${tr('Tren rata-rata UH harian',x=>x.h!=null,v=>ms(v.filter(x=>x.h!=null).map(x=>x.h)).avg,2)}${tr('Tren rata-rata UB harian',x=>x.u!=null,v=>ms(v.filter(x=>x.u!=null).map(x=>x.u)).avg,2)}</div>`;
 if(mode==='dia')return dia();
 const diaH=isAll()?GRP.map(([t,ls])=>{const b=a.filter(x=>ls.includes(x.r.lokasi));return b.length?`<div class="sd" style="--c:#1f9d8a"><div style="font-weight:800;font-size:13px;color:#1f9d8a;margin:4px 2px 8px">${t} <span style="font-weight:500;font-size:11px;color:var(--mu)">· range standar sendiri</span></div>${ipqcCore(b,'dia',ls.length>1)}</div>`:''}).join(''):`<div class="sd" style="--c:#1f9d8a">${dia()}</div>`;
-return tnkSum(a)+(isAll()?tnkAllCard(a):'')+`<div class="sec" style="--c:#8b5cf6">Visual</div><div class="sd" style="--c:#8b5cf6">
+return tnkSum(a)+(isAll()?visLokCard(a)+tnkAllCard(a):'')+`<div class="sec" style="--c:#8b5cf6">Visual</div><div class="sd" style="--c:#8b5cf6">
 <div class="card">${hero(vis,n,'Rokok defect / Temuan','Rokok tanpa defect / Visual')}${mi([['Jumlah Laporan',nd],['Rokok Diperiksa',n],['Rokok Defect',vis],['Rokok Tanpa Defect',n-vis],['Total Temuan Visual',a.reduce((s,x)=>s+x.v.length,0)]])}</div>
-${isAll()?visLokCard(a):''}<div class="card">${it('Visual · perbandingan per Lokasi',x=>x.r.lokasi,0,TOT)}${it('Per Batch',x=>x.r.periode)}${it('Per Verifikator',x=>x.r.verifikator)}</div>
+<div class="card">${it('Visual · perbandingan per Lokasi',x=>x.r.lokasi,0,TOT)}${it('Per Batch',x=>x.r.periode)}${it('Per Verifikator',x=>x.r.verifikator)}</div>
 <div class="card"><div class="lb">Visual terbanyak · pilih Lokasi</div><div class="g5">${['',...OPT.lokasi].map(l=>`<button class="chip ${vzL===l?'on':''}" onclick="vzL='${l}';render(true)">${l||'Semua'}</button>`).join('')}</div>${av.length?sbars(dr2.slice(0,10).map(([k,c])=>({k,a:c,b:av.length})),'Temuan','Rokok','var(--bad)','var(--ok)'):'<div class="sub">Tidak ada data pada lokasi ini.</div>'}<div class="lb">Visual × Lokasi (jumlah rokok)</div>${dmx(a.map(x=>({d:x.v,l:x.r.lokasi,w:1})))}</div>
 <div class="card"><div class="lb">Tren % sampel ada visual harian</div>${lt(daily(a,v=>v.filter(x=>x.v.length).length/v.length*100),1,1)}</div></div>
 <div class="sec" style="--c:#1f9d8a">Diameter · UH &amp; UB</div>${diaH}
