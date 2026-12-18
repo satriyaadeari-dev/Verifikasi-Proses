@@ -292,108 +292,146 @@ const rwM=s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(d.ge
  rwL=m=>'W-'+rwIso(m),rwS=m=>'W'+rwIso(m),
  rwD=s=>{const[,b,c]=s.split('-');return +c+' '+BL[+b-1]},rwR=m=>rwD(m)+' – '+rwD(rwAdd(m,6)),
  rwP=v=>v==null?'–':v.toFixed(1).replace('.',','),rwT=v=>v==null?'–':rwP(v)+'%';
-let rwSc='100',rwIp='Visual',rwCut=0;
+let rwSc='100',rwIp='Visual',rwCut=0,raLk='';
 const rwMc=new Map(),rwK=t=>{if(!t)return '';let v=rwMc.get(t);if(v===undefined){v=rwM(t);rwMc.set(t,v)}return v},rwGc=new WeakMap();
 function rwList(ds){let f=flt.from,t=flt.to;const s=ds.slice().sort();if(!f)f=s[0];if(!t)t=s[s.length-1];rwCut=0;if(!f||!t||f>t)return[];
   const o=[];let m=rwM(f);const e=rwM(t);for(let n=0;m<=e&&n<120;n++,m=rwAdd(m,7))o.push(m);if(o.length>26){rwCut=o.length-26;return o.slice(-26)}return o}
-function rwCats(W){const L=flt.lokasi?[flt.lokasi]:OPT.lokasi,mu=L.length>1;return W.flatMap(m=>L.map(l=>({m,l,mu,show:mu,w:rwL(m)})))}
-const rwCatsL=(W,l)=>W.map(m=>({m,l,mu:true,show:false,w:rwL(m)})),rwUn=()=>!flt.lokasi&&OPT.lokasi.length>1?OPT.lokasi:[],
- rwSafe=(f,n)=>{try{return f()}catch(e){console.error(e);return `<div class="card sub">Bagian ${n} gagal dimuat (${esc(e.message||e)}).</div>`}};
-function rwSub(a,c,f){let g=rwGc.get(a);if(!g){g={};a.forEach(x=>{const r=x.r||x,m=rwK(r.tanggal),k=m+'|'+r.lokasi;(g[m]=g[m]||[]).push(x);(g[k]=g[k]||[]).push(x)});rwGc.set(a,g)}
-  const o=g[c.mu?c.m+'|'+c.l:c.m]||[];return f?o.filter(f):o}
-const rwNice=v=>[5,10,20,25,50,100].find(x=>x>=v*1.15)||100,
- rwAx=(ser,vr)=>{const vs=ser.flatMap(q=>q.vals).filter(v=>v!=null),m=rwSc==='100'?100:rwNice(Math.max(vr?10:5,...vs.map(Math.abs)));return{mn:vr?-m:0,mx:m,tk:vr?[-m,-m/2,0,m/2,m]:[0,m/4,m/2,m*3/4,m]}};
-function rwCharts(W,cats,fn){const mu=cats.some(c=>c.mu),card=x=>`<div class="card">${x}</div>`;
-  let h=`<div class="rwg rw1">${fn(cats,mu?'Gabungan '+OPT.lokasi.length+' Lokasi':'').map(card).join('')}</div>`;
-  const L=rwUn();if(L.length)h+=`<div class="rwg">${L.map(l=>fn(rwCatsL(W,l),l).map(card).join('')).join('')}</div>`;return h}
-function rwLine(cats,ser,vr){
+function rwSub(a,c,f){let g=rwGc.get(a);if(!g){g={};a.forEach(x=>{const r=x.r||x,m=rwK(r.tanggal);(g[m]=g[m]||[]).push(x)});rwGc.set(a,g)}
+  const o=g[c.m]||[];return f?o.filter(f):o}
+const rwSafe=(f,n)=>{try{return f()}catch(e){console.error(e);return `<div class="card sub">Bagian ${n} gagal dimuat (${esc(e.message||e)}).</div>`}},
+ rwNice=v=>[5,10,20,25,50,100].find(x=>x>=v*1.15)||100,
+ rwNice2=v=>{if(!(v>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),r=v/p;return[1,2,2.5,5,10].find(x=>x>=r-1e-9)*p},
+ rwAx=(ser,vr)=>{const vs=ser.flatMap(q=>q.vals).filter(v=>v!=null),m=rwSc==='100'?100:rwNice(Math.max(vr?10:5,...vs.map(Math.abs)));return{mn:vr?-m:0,mx:m,tk:vr?[-m,-m/2,0,m/2,m]:[0,m/4,m/2,m*3/4,m]}},
+ rwCw=W=>W.map(m=>({m,w:rwL(m),show:false})),
+ rwWl=m=>`<td><b>${rwL(m)}</b><small>${rwR(m)}</small></td>`,
+ rwTbl=h=>`<div class="scroll" style="max-height:60vh;overflow:auto"><table class="dtb cp stk rwt">${h}</table></div>`,
+ rwTd=t=>t?`<td class="${sev(t.pct)}">${rwP(t.pct)}<small>${t.t}/${t.p}</small></td>`:'<td>–</td>',
+ PAL=['#5aa9ff','#e0a030','#3ecf8e','#c77dff','#ff6b6b','#1f9d8a','#d4af6a','#8fa0ba'],
+ rwLf=l=>x=>(x.r||x).lokasi===l;
+function rwUnits(){const L=OPT.lokasi,u=[];if(L.length>1)u.push({t:'Gabungan '+L.length+' Lokasi',f:()=>true,g:1});L.forEach(l=>u.push({t:l,f:rwLf(l),l}));return u}
+function rwGroups(){const L=OPT.lokasi;if(L.length<2)return[{t:L[0]||'',f:()=>true}];const b=L.filter(l=>l==='BTR'),o=L.filter(l=>l!=='BTR'),g=[];
+  if(b.length)g.push({t:'BTR',f:x=>(x.r||x).lokasi==='BTR'});if(o.length)g.push({t:o.join(' · '),f:x=>o.includes((x.r||x).lokasi)});return g}
+const rwWS=(rows,W,f)=>W.map(m=>rwSub(rows,{m},f));
+function rwLine(cats,ser,vr,o){o=o||{};
   if(!ser.some(q=>q.vals.some(v=>v!=null)))return '<div class="sub">Belum ada data pada periode ini.</div>';
-  const n=cats.length,mu=cats.some(c=>c.show),{mn,mx,tk}=rwAx(ser,vr),pL=36,pR=10,pT=16,pH=130,pB=mu?42:28,st=Math.max(n>6?46:56,Math.ceil((300-pL-pR)/n)),W=pL+pR+n*st,H=pT+pH+pB,
-  X=i=>pL+st*(i+.5),Y=v=>pT+pH*(1-(Math.min(mx,Math.max(mn,v))-mn)/(mx-mn)),tf=v=>(Math.round(v*10)/10).toString().replace('.',',')+'%';
+  const n=cats.length,rot=!!o.rot,tg=o.tg||[],un=o.unit==null?'%':o.unit;let mn,mx,tk;
+  if(o.auto){const vs=ser.flatMap(q=>q.vals).filter(v=>v!=null).concat(tg.map(t=>t.v)),m=rwNice2(Math.max(...vs)*1.2);mn=0;mx=m;tk=[0,m/4,m/2,m*3/4,m]}else{const a=rwAx(ser,vr);mn=a.mn;mx=a.mx;tk=a.tk}
+  const pL=38,pR=12,pT=16,pH=130,pB=rot?80:28,st=Math.max(n>6?46:56,Math.ceil((300-pL-pR)/n)),W=pL+pR+n*st,H=pT+pH+pB,
+  X=i=>pL+st*(i+.5),Y=v=>pT+pH*(1-(Math.min(mx,Math.max(mn,v))-mn)/(mx-mn)),tf=v=>(Math.round(v*100)/100).toString().replace('.',',')+un,RD='#ff6b6b',GN='#3ecf8e',
+  cof=(q,v)=>q.thr!=null?(v>q.thr?RD:GN):q.lt!=null?(v>q.lt?RD:GN):q.c,hasT=ser.some(q=>q.thr!=null||q.lt!=null);
   let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;max-width:${Math.round(W*1.35)}px" role="img">`;
-  if(mu){let i=0,g=0;while(i<n){let j=i;while(j<n&&cats[j].m===cats[i].m)j++;if(g%2===1)s+=`<rect x="${pL+st*i}" y="${pT}" width="${st*(j-i)}" height="${pH}" fill="#fff" opacity=".05"/>`;g++;i=j}}
   tk.forEach(t=>{s+=`<line x1="${pL}" x2="${W-pR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--mu)" stroke-opacity="${t===0&&mn<0?.7:.22}"/><text x="${pL-4}" y="${Y(t)+3}" font-size="8" text-anchor="end" fill="var(--mu)">${tf(t)}</text>`});
-  ser.forEach(q=>{let seg=[];const fl=()=>{if(seg.length>1)s+=`<path d="M${seg.join(' L')}" fill="none" stroke="${q.c}" stroke-width="2"/>`;seg=[]};
-    q.vals.forEach((v,i)=>{if(v==null)fl();else seg.push(X(i)+','+Y(v))});fl();
-    q.vals.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${q.c}"/>`})});
-  cats.forEach((c,i)=>{const p=ser.map(q=>({q,v:q.vals[i]})).filter(z=>z.v!=null).map(z=>({...z,y:Y(z.v)})).sort((a,b)=>a.y-b.y);let last=-99;
-    p.forEach(z=>{let ly=z.y-6;if(ly<last+10)ly=last+10;last=ly;s+=`<text x="${X(i)}" y="${ly}" font-size="8" font-weight="700" text-anchor="middle" fill="${z.q.c}" style="paint-order:stroke;stroke:var(--sf);stroke-width:2.4px;stroke-linejoin:round">${vr&&z.v>0?'+':''}${rwP(z.v)}</text>`});
-    if(mu)s+=`<text x="${X(i)}" y="${pT+pH+13}" font-size="7.5" text-anchor="middle" fill="var(--mu)">${esc(c.l)}</text><text x="${X(i)}" y="${pT+pH+25}" font-size="8.5" font-weight="700" text-anchor="middle" fill="var(--tx)">${c.w}</text>`;
-    else s+=`<text x="${X(i)}" y="${pT+pH+15}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--tx)">${c.w}</text>`});
-  return `<div class="rwl">${ser.map(q=>`<span><i style="background:${q.c}"></i>${esc(q.n)}</span>`).join('')}</div><div class="rwc">${s}</svg></div>`}
+  tg.forEach(t=>{s+=`<line x1="${pL}" x2="${W-pR}" y1="${Y(t.v)}" y2="${Y(t.v)}" stroke="#d39a2a" stroke-width="1.3" stroke-dasharray="5 3"/><text x="${W-pR}" y="${Y(t.v)-3}" font-size="7.5" text-anchor="end" fill="#d39a2a">Target ${tf(t.v)}</text>`});
+  ser.forEach(q=>{const sw=q.w||2,da=q.dash?` stroke-dasharray="${q.dash}"`:'',ln=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"${da}/>`;
+    if(q.thr!=null){for(let i=0;i<n-1;i++){const a=q.vals[i],b=q.vals[i+1];if(a==null||b==null)continue;
+      if((a>q.thr)===(b>q.thr))s+=ln(X(i),Y(a),X(i+1),Y(b),cof(q,a));else{const t=(q.thr-a)/(b-a),xc=X(i)+(X(i+1)-X(i))*t,yc=Y(q.thr);s+=ln(X(i),Y(a),xc,yc,cof(q,a))+ln(xc,yc,X(i+1),Y(b),cof(q,b))}}}
+    else{let seg=[];const fl=()=>{if(seg.length>1)s+=`<path d="M${seg.join(' L')}" fill="none" stroke="${q.c}" stroke-width="${sw}"${da} stroke-linejoin="round"/>`;seg=[]};q.vals.forEach((v,i)=>{if(v==null)fl();else seg.push(X(i)+','+Y(v))});fl()}
+    q.vals.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${q.nl?2.2:3}" fill="${q.thr!=null?cof(q,v):q.c}"${q.lt!=null?` stroke="${cof(q,v)}" stroke-width="1.8"`:''}/>`})});
+  cats.forEach((c,i)=>{const p=ser.filter(q=>!q.nl).map(q=>({q,v:q.vals[i]})).filter(z=>z.v!=null).map(z=>({...z,y:Y(z.v)})).sort((a,b)=>a.y-b.y);let last=-99;
+    p.forEach(z=>{let ly=z.y-6;if(ly<last+10)ly=last+10;last=ly;s+=`<text x="${X(i)}" y="${ly}" font-size="8" font-weight="700" text-anchor="middle" fill="${cof(z.q,z.v)}" style="paint-order:stroke;stroke:var(--sf);stroke-width:2.4px;stroke-linejoin:round">${z.q.sg&&z.v>0?'+':''}${rwP(z.v)}</text>`});
+    if(rot){const t=String(c.w),lb=t.length>26?t.slice(0,25)+'…':t,y=pT+pH+10;s+=`<text transform="rotate(-35 ${X(i)} ${y})" x="${X(i)}" y="${y}" font-size="8.5" font-weight="700" text-anchor="end" fill="var(--tx)">${esc(lb)}</text>`}
+    else s+=`<text x="${X(i)}" y="${pT+pH+15}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--tx)">${esc(c.w)}</text>`});
+  return `<div class="rwl">${ser.map(q=>`<span><i style="background:${q.c}"></i>${esc(q.n)}</span>`).join('')}${hasT?'<span><i style="background:#3ecf8e"></i>≤ target</span><span><i style="background:#ff6b6b"></i>&gt; target</span>':''}</div><div class="rwc">${s}</svg></div>`}
 function rwStack(cols,segs){
-  const n=cols.length,hl=cols.some(c=>c.l),pL=30,pR=8,pT=12,pH=130,pB=hl?44:34,st=Math.max(n>6?46:58,Math.ceil((280-pL-pR)/n)),W=pL+pR+n*st,H=pT+pH+pB,bw=st*.64,Y=v=>pT+pH*(1-v/100);
+  const n=cols.length,pL=30,pR=8,pT=12,pH=130,pB=34,st=Math.max(n>6?46:58,Math.ceil((280-pL-pR)/n)),W=pL+pR+n*st,H=pT+pH+pB,bw=st*.64,Y=v=>pT+pH*(1-v/100);
   let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;max-width:${Math.round(W*1.35)}px" role="img">`;
   [0,25,50,75,100].forEach(t=>{s+=`<line x1="${pL}" x2="${W-pR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--mu)" stroke-opacity=".22"/><text x="${pL-4}" y="${Y(t)+3}" font-size="8" text-anchor="end" fill="var(--mu)">${t}%</text>`});
-  cols.forEach((c,i)=>{const x=pL+st*i+(st-bw)/2,o=hl?12:0;let acc=0;
+  cols.forEach((c,i)=>{const x=pL+st*i+(st-bw)/2;let acc=0;
     if(c.n)segs.forEach((g,k)=>{const v=c.v[k];if(!(v>0))return;const y1=Y(acc+v),h=Y(acc)-y1;s+=`<rect x="${x}" y="${y1}" width="${bw}" height="${h}" fill="${g.c}"/>`;
       if(v>=9)s+=`<text x="${x+bw/2}" y="${y1+h/2+3}" font-size="8" font-weight="700" text-anchor="middle" fill="#fff" style="paint-order:stroke;stroke:#000a;stroke-width:2px">${Math.round(v)}%</text>`;acc+=v});
     else s+=`<text x="${x+bw/2}" y="${Y(0)-6}" font-size="9" text-anchor="middle" fill="var(--mu)">–</text>`;
-    if(c.l)s+=`<text x="${x+bw/2}" y="${pT+pH+12}" font-size="7.5" text-anchor="middle" fill="var(--mu)">${esc(c.l)}</text>`;
-    s+=`<text x="${x+bw/2}" y="${pT+pH+13+o}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--tx)">${c.w}</text><text x="${x+bw/2}" y="${pT+pH+25+o}" font-size="7.5" text-anchor="middle" fill="var(--mu)">n=${c.n}</text>`});
+    s+=`<text x="${x+bw/2}" y="${pT+pH+13}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--tx)">${c.w}</text><text x="${x+bw/2}" y="${pT+pH+25}" font-size="7.5" text-anchor="middle" fill="var(--mu)">n=${c.n}</text>`});
   return `<div class="rwc">${s}</svg></div>`}
-const rwLead=(c,mu)=>(mu?`<td>${esc(c.l)}</td>`:'')+`<td><b>${c.w}</b><small>${rwR(c.m)}</small></td>`,
- rwHd=mu=>(mu?'<th rowspan="2">Lokasi</th>':'')+'<th rowspan="2">Week</th>',
- rwTbl=h=>`<div class="scroll" style="max-height:60vh;overflow:auto"><table class="dtb cp stk rwt">${h}</table></div>`,
- rwTd=(t)=>t?`<td class="${sev(t.pct)}">${rwP(t.pct)}<small>${t.t}/${t.p}</small></td>`:'<td>–</td>';
-function rwVP(rs,W,cats){
-  const vp=rs.filter(isVP),mu=cats.some(c=>c.mu),ws=['Pra Proses','In Proses','End Proses'],cl={'Pra Proses':'#e0a030','In Proses':'#ff6b6b','End Proses':'#c77dff'},
-  tl=(s,w)=>{const t=tally(w?s.filter(r=>r.waktu===w):s);return t.p?t:null},sub=c=>rwSub(vp,c),
-  vs=['PPRK','KAUR','Mandor','KANIT'].filter(v=>vp.some(r=>r.verifikator===v)),
-  fn=(cs,lab)=>{const sf=lab?' · '+esc(lab):'',ser=ws.map(w=>({n:'Temuan '+w,c:cl[w],vals:cs.map(c=>{const t=tl(sub(c),w);return t?t.pct:null})})),
-   sv=vs.map(v=>({n:v,c:VC[v],vals:cs.map(c=>{const t=tl(sub(c).filter(r=>r.verifikator===v));return t?t.pct:null})}));
-   return [`<div class="lb">% Temuan · Pra / In / End Proses${sf}</div>${rwLine(cs,ser)}`,`<div class="lb">% Temuan per Verifikator${sf}</div>${sv.length?rwLine(cs,sv):'<div class="sub">Belum ada data verifikator.</div>'}`]},
-  tb=rwTbl(`<tr>${rwHd(mu).replace(/rowspan="2"/g,'')}<th>Pra<br>Proses</th><th>In<br>Proses</th><th>End<br>Proses</th><th>Total</th>${vs.map(v=>`<th>${v}</th>`).join('')}</tr>`+cats.map(c=>{const s=sub(c);return `<tr>${rwLead(c,mu)}${ws.map(w=>rwTd(tl(s,w))).join('')}${rwTd(tl(s))}${vs.map(v=>rwTd(tl(s.filter(r=>r.verifikator===v)))).join('')}</tr>`}).join(''));
-  return `<div class="sec" style="--c:#c9a24b">Data Verifikasi Proses · % temuan mingguan</div>
-<div class="card"><div class="lb">Tabel % temuan (temuan/poin diperiksa) · Pra · In · End${vs.length?' · per verifikator':''}</div>${tb}<div class="rwn">Hijau ≤5% · Kuning ≤15% · Merah &gt;15%. Angka kecil = temuan/poin diperiksa.</div></div>`+rwCharts(W,cats,fn)}
-function rwRK(rs,W,cats){
-  const vp=rs.filter(isVP),mu=cats.some(c=>c.mu),
-  rk=c=>{const s=rwSub(vp,c).filter(r=>+r.sampel>0),S=s.reduce((t,r)=>t+(+r.sampel),0),J=s.reduce((t,r)=>t+(+r.reject||0),0);return{S,J,pc:S?J/S*100:null}},
-  fn=(cs,lab)=>[`<div class="lb">% Reject Rokok Display${lab?' · '+esc(lab):''}</div>${rwLine(cs,[{n:'% Reject Rokok Display',c:'#e0a030',vals:cs.map(c=>rk(c).pc)}])}`],
-  tb=rwTbl(`<tr>${rwHd(mu).replace(/rowspan="2"/g,'')}<th>Sampel</th><th>Reject</th><th>%<br>Reject</th></tr>`+cats.map(c=>{const r=rk(c);return `<tr>${rwLead(c,mu)}<td>${r.S||'–'}</td><td>${r.S?r.J:'–'}</td><td class="${r.pc==null?'':sev(r.pc)}">${rwT(r.pc)}</td></tr>`}).join(''));
-  return `<div class="sec" style="--c:#e0a030">Data Rokok Display · % reject mingguan</div>
-<div class="card">${tb}<div class="rwn">% Reject = reject ÷ sampel Rokok Display (Verifikasi Proses In Proses).</div></div>`+rwCharts(W,cats,fn)}
-function rwPM(rs,W,cats){
-  const pm=pmList(rs),mu=cats.some(c=>c.mu),sub=c=>rwSub(pm,c),
-  fn=(cs,lab)=>{const sf=lab?' · '+esc(lab):'';return [`<div class="lb">% Reject Premium${sf}</div>${rwLine(cs,[{n:'% Reject Premium',c:'#ff6b6b',vals:cs.map(c=>pmRj(sub(c)).pc)}])}`,
-   `<div class="lb">% Varian Premium${sf}${rwSc==='100'?' (skala −100% s/d +100%)':''}</div>${rwLine(cs,[{n:'% Varian Premium',c:'#5aa9ff',vals:cs.map(c=>pmSum(sub(c)).pc)}],1)}`]},
-  tb=rwTbl(`<tr>${rwHd(mu)}<th colspan="3">Reject</th><th colspan="4">Varian</th></tr><tr><th>Sampel</th><th>Reject</th><th>%</th><th>Akt</th><th>Plan</th><th>Selisih</th><th>%</th></tr>`+cats.map(c=>{const p=sub(c),j=pmRj(p),u=pmSum(p),sm=p.reduce((t,x)=>t+x.s,0);return `<tr>${rwLead(c,mu)}<td>${sm||'–'}</td><td>${sm?j.q:'–'}</td><td class="${j.pc==null?'':sev(j.pc)}">${rwT(j.pc)}</td><td>${u.hv?u.ak:'–'}</td><td>${u.hv?u.pl:'–'}</td><td>${u.hv?sg(u.vr):'–'}</td><td>${u.pc==null?'–':(u.pc>0?'+':'')+rwP(u.pc)+'%'}</td></tr>`}).join(''));
-  return `<div class="sec" style="--c:#ff6b6b">Data Premium · % reject &amp; variance mingguan</div>
-<div class="card">${tb}<div class="rwn">% Reject = qty reject ÷ sampel Premium. Variance = Akt Prem − Plan Prem; % Varian = selisih ÷ Plan Prem × 100%.</div></div>`+rwCharts(W,cats,fn)}
-function rwOS(a,W,cats){
-  const sg=[{n:'% OS Berat (Standar)',c:'#3ecf8e'},{n:'% Under (Lower)',c:'#2b7fd8'},{n:'% Upper',c:'#ff6b6b'}],
-  mk=(cs,sh)=>cs.map(c=>{const s=rwSub(a,c),n=s.length,p=k=>n?s.filter(x=>x.cb===k).length/n*100:0;return{w:rwS(c.m),l:sh?c.l:'',n,v:[p('S'),p('L'),p('U')]}}),
-  card=(cols,t)=>`<div class="card"><div class="lb">${esc(t)}</div>${cols.some(c=>c.n)?rwStack(cols,sg):'<div class="sub">Belum ada data pada periode ini.</div>'}</div>`,
-  L=rwUn(),multi=L.length>0,one=flt.lokasi||OPT.lokasi[0]||'';
-  let h=`<div class="sec" style="--c:#3ecf8e">Data OS Berat · 100% stacked mingguan</div><div class="card" style="padding:8px 12px"><div class="rwl" style="margin:0">${sg.map(g=>`<span><i style="background:${g.c}"></i>${g.n}</span>`).join('')}</div></div>`;
-  if(multi)h+=`<div class="rwg rw1">${card(mk(cats,1),'% OS Berat · Gabungan '+L.length+' Lokasi per Week')}</div><div class="rwg">${L.map(l=>card(mk(rwCatsL(W,l),0),l+' · % OS Berat per Week')).join('')}</div>`;
-  else h+=`<div class="rwg rw1">${card(mk(rwCatsL(W,one).map(c=>({...c,mu:!!flt.lokasi||OPT.lokasi.length>1})),0),(one?one+' · ':'')+'% OS Berat per Week')}</div>`;
+const rwCard=(t,b)=>`<div class="card"><div class="lb">${t}</div>${b}</div>`,
+ rwBlk=(top,rest)=>`<div class="rwg rw1">${top.join('')}</div>`+(rest.length?`<div class="rwg">${rest.join('')}</div>`:'');
+/* ---- Verifikasi Proses ---- */
+function rwPts(rows,W,w){
+  const rw=rows.filter(r=>r.waktu===w),tot=byPoin(rw).filter(x=>x.p>0).sort((a,b)=>b.pct-a.pct||b.t-a.t);if(!tot.length)return '';
+  const cats=tot.map(x=>({w:x.k})),Ws=W.slice(-8),
+  pw=Ws.map(m=>{const mp={};byPoin(rwSub(rw,{m})).forEach(x=>mp[x.k]=x);return{m,mp}}),
+  ser=[{n:'Periode',c:'#d4af6a',w:2.8,vals:tot.map(x=>x.pct)}].concat(Ws.length>1?pw.map((o,i)=>({n:rwL(o.m),c:PAL[i%8],nl:1,vals:tot.map(x=>o.mp[x.k]&&o.mp[x.k].p?o.mp[x.k].pct:null)})):[]);
+  return rwCard('Detail point · '+w+' · urut temuan tertinggi',rwLine(cats,ser,0,{rot:1}))}
+function rwVP(rs,W){
+  const vp=rs.filter(isVP),ws=['Pra Proses','In Proses','End Proses'],cl={'Pra Proses':'#e0a030','In Proses':'#ff6b6b','End Proses':'#c77dff'},
+  vs=['PPRK','KAUR','Mandor','KANIT'].filter(v=>vp.some(r=>r.verifikator===v)),cw=rwCw(W),
+  tl=(s,w)=>{const t=tally(w?s.filter(r=>r.waktu===w):s);return t.p?t:null};
+  let h=`<div class="sec" style="--c:#c9a24b">Data Verifikasi Proses · % temuan mingguan</div><div class="card"><div class="rwn">% temuan = seluruh temuan ÷ seluruh poin diperiksa pada week tersebut (data semua sampel digabung). Hijau ≤5% · Kuning ≤15% · Merah &gt;15%. Angka kecil di tabel = temuan/poin.</div></div>`;
+  rwUnits().forEach(u=>{const rowsU=vp.filter(u.f),wk=rwWS(rowsU,W),
+   ser=ws.map(w=>({n:'Temuan '+w,c:cl[w],vals:wk.map(s=>{const t=tl(s,w);return t?t.pct:null})})),
+   sv=vs.map(v=>({n:v,c:VC[v],vals:wk.map(s=>{const t=tl(s.filter(r=>r.verifikator===v));return t?t.pct:null})})),
+   t1=rwTbl(`<tr><th>Week</th><th>Pra<br>Proses</th><th>In<br>Proses</th><th>End<br>Proses</th><th>Total</th></tr>`+W.map((m,i)=>`<tr>${rwWl(m)}${ws.map(w=>rwTd(tl(wk[i],w))).join('')}${rwTd(tl(wk[i]))}</tr>`).join('')),
+   t2=rwTbl(`<tr><th>Week</th>${vs.map(v=>`<th>${v}</th>`).join('')}</tr>`+W.map((m,i)=>`<tr>${rwWl(m)}${vs.map(v=>rwTd(tl(wk[i].filter(r=>r.verifikator===v)))).join('')}</tr>`).join('')),
+   pts=ws.map(w=>rwPts(rowsU,W,w)).join('');
+   h+=`<div class="sec" style="--c:#8b5cf6">${esc(u.t)}</div><div class="rwg">${rwCard('% Temuan · Pra / In / End Proses · '+esc(u.t),rwLine(cw,ser))}${rwCard('Tabel % temuan · '+esc(u.t),t1)}${rwCard('% Temuan per Verifikator · '+esc(u.t),vs.length?rwLine(cw,sv):'<div class="sub">Belum ada data verifikator.</div>')}${rwCard('Tabel per Verifikator · '+esc(u.t),t2)}${pts}</div>`});
   return h}
-function rwIPQC(a,cats){
-  const mu=cats.some(c=>c.mu),pct=(s,k,v,m)=>m?`<td class="c-${v==='L'?'l':v==='S'?'s':'u'}">${rwP(s.filter(x=>x[k]===v).length/m*100)}</td>`:'<td>–</td>',
-  H={Visual:'<th rowspan="2">Sampel</th><th rowspan="2">TNK<br>Vis</th><th rowspan="2" style="min-width:230px">Top 5 defect dominan</th>',
-   Diameter:'<th rowspan="2">Sampel</th><th colspan="3" class="hu">UH %</th><th colspan="3" class="hb">UB %</th>',
-   Berat:'<th rowspan="2">Sampel</th><th class="c-l" rowspan="2">%<br>Under</th><th class="c-s" rowspan="2">% OS<br>Berat</th><th class="c-u" rowspan="2">%<br>Upper</th><th rowspan="2">TNK<br>KP</th><th rowspan="2">TNK<br>RK</th>'}[rwIp],
-  H2=rwIp==='Diameter'?'<tr><th class="c-l">Kecil</th><th class="c-s">Std</th><th class="c-u">Besar</th><th class="c-l">Kecil</th><th class="c-s">Std</th><th class="c-u">Besar</th></tr>':'',
-  cells=s=>{if(rwIp==='Visual'){const t=tnk(s);return `<td>${t.n}</td><td class="${cc(t.vis,10)}">${nk(t.vis)}</td><td class="tp" style="white-space:normal">${t.top.map(z=>esc(z.d)+' <b>'+nk(z.v)+'</b>').join(' · ')||'–'}</td>`}
-   if(rwIp==='Diameter'){const nh=s.filter(x=>x.ch).length,nu=s.filter(x=>x.cu).length;return `<td>${s.length}</td>${['L','S','U'].map(v=>pct(s,'ch',v,nh)).join('')}${['L','S','U'].map(v=>pct(s,'cu',v,nu)).join('')}`}
-   const t=tnk(s),n=s.length;return `<td>${n}</td>${['L','S','U'].map(v=>pct(s,'cb',v,n)).join('')}${[t.KP,t.RK].map(v=>`<td class="${cc(v,14)}">${nk(v)}</td>`).join('')}`},
-  tbl=ver=>{const vers=ver?['KAUR','PPRK']:[null],R=[];cats.forEach(c=>vers.forEach(v=>{const s=rwSub(a,c,v?x=>x.r.verifikator===v:null);if(s.length)R.push(`<tr>${rwLead(c,mu)}${v?`<td><b>${v}</b></td>`:''}${cells(s)}</tr>`)}));
+/* ---- Rokok Display ---- */
+function rwRK(rs,W){
+  const vp=rs.filter(isVP).filter(r=>+r.sampel>0),cw=rwCw(W),
+  cards=rwUnits().map(u=>{const wk=rwWS(vp.filter(u.f),W),vals=wk.map(s=>{const S=s.reduce((t,r)=>t+(+r.sampel),0),J=s.reduce((t,r)=>t+(+r.reject||0),0);return S?J/S*100:null});
+   return rwCard('% Reject Rokok Display · '+esc(u.t),rwLine(cw,[{n:'% Reject Rokok Display',c:'#e0a030',vals}]))});
+  return `<div class="sec" style="--c:#e0a030">Data Rokok Display · % reject mingguan</div><div class="card"><div class="rwn">% Reject = seluruh reject ÷ seluruh sampel Rokok Display pada week tersebut (semua data digabung).</div></div>`+(OPT.lokasi.length>1?rwBlk(cards.slice(0,1),cards.slice(1)):rwBlk(cards,[]))}
+/* ---- Premium ---- */
+function rwPM(rs,W){
+  const pm=pmList(rs),cw=rwCw(W),top3=s=>{const m={};s.forEach(x=>x.d.forEach(d=>m[d]=(m[d]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3)},
+  cards=rwUnits().map(u=>{const wk=rwWS(pm.filter(u.f),W),rj=wk.map(s=>pmRj(s).pc),vr=wk.map(s=>pmSum(s).pc),
+   tb=rwTbl(`<tr><th>Week</th><th>%<br>Reject</th><th>%<br>Varian</th><th>Defect<br>#1</th><th>Defect<br>#2</th><th>Defect<br>#3</th></tr>`+W.map((m,i)=>{const t=top3(wk[i]);return `<tr>${rwWl(m)}<td class="${rj[i]==null?'':sev(rj[i])}">${rwT(rj[i])}</td><td>${vr[i]==null?'–':(vr[i]>0?'+':'')+rwP(vr[i])+'%'}</td>${[0,1,2].map(k=>`<td style="text-align:left">${t[k]?esc(t[k][0])+' <small style="display:inline">('+t[k][1]+')</small>':'–'}</td>`).join('')}</tr>`}).join(''));
+   return rwCard('% Reject &amp; % Varian Premium · '+esc(u.t)+(rwSc==='100'?' (skala −100% s/d +100%)':''),rwLine(cw,[{n:'% Reject',c:'#ff6b6b',vals:rj},{n:'% Varian',c:'#5aa9ff',sg:1,vals:vr}],1)+'<div class="lb">Top 3 defect per week · '+esc(u.t)+'</div>'+tb)});
+  return `<div class="sec" style="--c:#ff6b6b">Data Premium · % reject &amp; variance mingguan</div><div class="card"><div class="rwn">% Reject = seluruh qty reject ÷ seluruh sampel. % Varian = (Σ Akt Prem − Σ Plan Prem) ÷ Σ Plan Prem × 100%. Top 3 defect = jumlah temuan terbanyak pada week tersebut.</div></div>`+(OPT.lokasi.length>1?rwBlk(cards.slice(0,1),cards.slice(1)):rwBlk(cards,[]))}
+/* ---- OS Berat ---- */
+function rwOS(a,W){
+  const sg=[{n:'% OS Berat (Standar)',c:'#3ecf8e'},{n:'% Under (Lower)',c:'#2b7fd8'},{n:'% Upper',c:'#ff6b6b'}],
+  mk=f=>rwWS(a,W,f).map((s,i)=>{const n=s.length,p=k=>n?s.filter(x=>x.cb===k).length/n*100:0;return{w:rwS(W[i]),n,v:[p('S'),p('L'),p('U')]}}),
+  card=(f,t)=>{const c=mk(f);return rwCard(esc(t)+' · % OS Berat per Week',c.some(x=>x.n)?rwStack(c,sg):'<div class="sub">Belum ada data pada periode ini.</div>')},
+  G=rwGroups(),L=OPT.lokasi;
+  let h=`<div class="sec" style="--c:#3ecf8e">Data OS Berat · 100% stacked mingguan</div><div class="card" style="padding:8px 12px"><div class="rwl" style="margin:0">${sg.map(g=>`<span><i style="background:${g.c}"></i>${g.n}</span>`).join('')}</div></div>`;
+  if(L.length>1)h+=rwBlk([],[]).replace('<div class="rwg rw1"></div>','')+`<div class="rwg">${G.map(g=>card(g.f,'Gabungan · '+g.t)).join('')}</div><div class="rwg">${L.map(l=>card(rwLf(l),l)).join('')}</div>`;
+  else h+=`<div class="rwg rw1">${card(()=>true,L[0]||'')}</div>`;
+  return h}
+/* ---- IPQC ---- */
+function rwIPQC(a,W){
+  const cw=rwCw(W),G=rwGroups(),L=OPT.lokasi,multi=L.length>1,vsx=['KAUR','PPRK'],
+  TV=s=>s.length?tnk(s):null,
+  vis=f=>rwWS(a,W,f).map(s=>{const t=TV(s);return t?t.vis:null}),
+  dia=f=>{const t=rwWS(a,W,f).map(TV),g=k=>t.map(x=>x?x[k]:null);return[{n:'BUH',c:'#1f9d8a',lt:6,vals:g('BUH')},{n:'KUH',c:'#5aa9ff',lt:6,vals:g('KUH')},{n:'BUB',c:'#e08a1e',lt:3,vals:g('BUB')},{n:'KUB',c:'#c77dff',lt:6,vals:g('KUB')}]},
+  brt=f=>{const t=rwWS(a,W,f).map(TV),g=k=>t.map(x=>x?x[k]:null);return[{n:'TNK KP',c:'#5aa9ff',lt:14,vals:g('KP')},{n:'TNK RK',c:'#e0a030',lt:14,vals:g('RK')}]},
+  chart=(f,t)=>{if(rwIp==='Visual')return rwCard('TNK Visual · '+esc(t),rwLine(cw,[{n:'TNK Vis',c:'#c77dff',thr:10,vals:vis(f)}],0,{auto:1,unit:'',tg:[{v:10}]}));
+   if(rwIp==='Diameter')return rwCard('Diameter (BUH · KUH · BUB · KUB) · '+esc(t),rwLine(cw,dia(f),0,{auto:1,unit:'',tg:[{v:6},{v:3}]}));
+   return rwCard('Berat (TNK KP · TNK RK) · '+esc(t),rwLine(cw,brt(f),0,{auto:1,unit:'',tg:[{v:14}]}))},
+  pc=(s,k,v,m)=>m?`<td class="c-${v==='L'?'l':v==='S'?'s':'u'}">${rwP(s.filter(x=>x[k]===v).length/m*100)}</td>`:'<td>–</td>',
+  tc=(v,g)=>`<td class="${cc(v,g)}">${nk(v)}</td>`,
+  top5=t=>`<td class="tp" style="white-space:normal;min-width:200px">${t.top.map(z=>esc(z.d)+' <b>'+nk(z.v)+'</b>').join(' · ')||'–'}</td>`,
+  SP={
+   Visual:{h1:'<th>Sampel</th><th>TNK<br>Vis</th><th>Top 5 defect dominan</th>',h2:'',c:s=>{const t=tnk(s);return `<td>${t.n}</td>${tc(t.vis,10)}${top5(t)}`}},
+   Diameter:{h1:'<th rowspan="2">Sampel</th><th colspan="4">TNK</th><th colspan="3" class="hu">UH %</th><th colspan="3" class="hb">UB %</th>',h2:'<tr><th>BUH</th><th>KUH</th><th>BUB</th><th>KUB</th><th class="c-l">Kecil</th><th class="c-s">Std</th><th class="c-u">Besar</th><th class="c-l">Kecil</th><th class="c-s">Std</th><th class="c-u">Besar</th></tr>',
+     c:s=>{const t=tnk(s),nh=s.filter(x=>x.ch).length,nu=s.filter(x=>x.cu).length;return `<td>${s.length}</td>${tc(t.BUH,6)}${tc(t.KUH,6)}${tc(t.BUB,3)}${tc(t.KUB,6)}${['L','S','U'].map(v=>pc(s,'ch',v,nh)).join('')}${['L','S','U'].map(v=>pc(s,'cu',v,nu)).join('')}`}},
+   Berat:{h1:'<th>Sampel</th><th class="c-l">%<br>Under</th><th class="c-s">% OS<br>Berat</th><th class="c-u">%<br>Upper</th><th>TNK<br>KP</th><th>TNK<br>RK</th><th>KPL</th><th>KPH</th><th>RKL</th><th>RKH</th>',h2:'',
+     c:s=>{const t=tnk(s),n=s.length;return `<td>${n}</td>${['L','S','U'].map(v=>pc(s,'cb',v,n)).join('')}${tc(t.KP,14)}${tc(t.RK,14)}<td>${nk(t.KPL)}</td><td>${nk(t.KPH)}</td><td>${nk(t.RKL)}</td><td>${nk(t.RKH)}</td>`}},
+   Semua:{h1:'<th rowspan="2">Sampel</th><th colspan="2">Visual</th><th colspan="4">Diameter</th><th colspan="3">Berat</th>',h2:'<tr><th>TNK<br>Vis</th><th style="min-width:200px">Top 5 defect</th><th>BUH</th><th>KUH</th><th>BUB</th><th>KUB</th><th class="c-s">% OS</th><th>KP</th><th>RK</th></tr>',
+     c:s=>{const t=tnk(s),n=s.length;return `<td>${n}</td>${tc(t.vis,10)}${top5(t)}${tc(t.BUH,6)}${tc(t.KUH,6)}${tc(t.BUB,3)}${tc(t.KUB,6)}${pc(s,'cb','S',n)}${tc(t.KP,14)}${tc(t.RK,14)}`}}}[rwIp],
+  gu=rwIp==='Visual'?{t:'Gabungan '+L.length+' Lokasi',f:()=>true}:(G.length>1?G[G.length-1]:null),
+  tUnits=(multi&&rwIp!=='Semua'&&gu?[{...gu,t:(rwIp==='Visual'?gu.t:gu.t+' (gabungan)')}]:[]).concat(L.map(l=>({t:l,f:rwLf(l)}))),
+  tbl=ver=>{const R=[],rs2=SP.h2?' rowspan="2"':'';
+   tUnits.forEach(u=>(ver?vsx:[null]).forEach(v=>W.forEach(m=>{const s=rwSub(a,{m},x=>u.f(x)&&(!v||x.r.verifikator===v));if(s.length)R.push(`<tr><td>${esc(u.t)}</td>${v?`<td><b>${v}</b></td>`:''}${rwWl(m)}${SP.c(s)}</tr>`)})));
    if(!R.length)return '<div class="sub">Belum ada data pada periode ini.</div>';
-   return rwTbl(`<tr>${rwHd(mu)}${ver?'<th rowspan="2">Verif.</th>':''}${H}</tr>${H2}${R.join('')}`)};
-  return `<div class="sec" style="--c:#8b5cf6">Data IPQC · mingguan</div>
-<div class="card"><div class="lb">Tampilkan</div><div class="g3">${['Visual','Diameter','Berat'].map(v=>`<button class="chip ${rwIp===v?'on':''}" onclick="rwIp='${v}';render(true)">${v}</button>`).join('')}</div>
-<div class="lb">IPQC · ${rwIp} · per ${mu?'Lokasi · ':''}Week</div>${tbl(0)}</div>
-<div class="card"><div class="lb">IPQC · ${rwIp} · hasil verifikator KAUR &amp; PPRK per ${mu?'Lokasi · ':''}Week</div>${tbl(1)}<div class="rwn">${rwIp==='Visual'?'Top 5 defect diurutkan menurut nilai TNK Vis (bobot defect × frekuensi).':rwIp==='Diameter'?'UH/UB: persentase kategori Kecil · Standar · Besar dari sampel yang dikategorikan.':'% OS Berat = sampel berat dalam standar. TNK KP/RK target ≤ 14.'}</div></div>`}
+   const h1=SP.h1.replace(/<th>/g,'<th'+rs2+'>').replace(/<th class="([^"]+)">/g,'<th'+rs2+' class="$1">');
+   return rwTbl(`<tr><th${rs2}>Lokasi</th>${ver?`<th${rs2}>Verif.</th>`:''}<th${rs2}>Week</th>${SP.h2?SP.h1:h1}</tr>${SP.h2}${R.join('')}`)};
+  let h=`<div class="sec" style="--c:#8b5cf6">Data IPQC · mingguan</div><div class="card"><div class="lb">Tampilkan</div><div class="g4">${['Visual','Diameter','Berat','Semua'].map(v=>`<button class="chip ${rwIp===v?'on':''}" onclick="rwIp='${v}';render(true)">${v}</button>`).join('')}</div>`
+   +`<div class="rwn">${rwIp==='Visual'?'Grafik: TNK Visual, target 10 (hijau ≤ 10, merah &gt; 10). Top 5 defect pada tabel.':rwIp==='Diameter'?'Grafik: BUH · KUH · BUB · KUB. Target BUH/KUH/KUB 6, BUB 3 (label hijau ≤ target, merah &gt; target). BTR dipisah dari MGT · AREA 2 · AREA 4.':rwIp==='Berat'?'Grafik: TNK KP dan TNK RK, target 14 (label hijau ≤ 14, merah &gt; 14). KPL · KPH · RKL · RKH pada tabel. BTR dipisah dari MGT · AREA 2 · AREA 4.':'Tabel keseluruhan Visual, Diameter dan Berat per Lokasi dan Week.'}</div></div>`;
+  if(rwIp!=='Semua'){
+   if(!multi)h+=`<div class="rwg rw1">${chart(()=>true,L[0]||'')}</div>`;
+   else{const top=rwIp==='Visual'?[chart(()=>true,'Gabungan '+L.length+' Lokasi')]:G.map(g=>chart(g.f,'Gabungan · '+g.t));
+     h+=`<div class="rwg${top.length>1?'':' rw1'}">${top.join('')}</div><div class="rwg">${L.map(l=>chart(rwLf(l),l)).join('')}</div>`}}
+  h+=`<div class="card"><div class="lb">IPQC · ${rwIp} · per Lokasi · Week</div>${tbl(0)}</div><div class="card"><div class="lb">IPQC · ${rwIp} · hasil verifikator KAUR &amp; PPRK per Lokasi · Week</div>${tbl(1)}</div>`;
+  return h}
 function rwAll(rs){
   const W=rwList(rs.map(r=>r.tanggal));
   if(!W.length)return '<div class="card sub">Belum ada data pada filter ini.</div>';
-  const cats=rwCats(W),a=osList(rs);
+  const a=osList(rs);
   return `<div class="card"><div class="lb">Result · Weekly (Senin – Minggu)</div><div class="rwn">${W.map(m=>`<b>${rwL(m)}</b> ${rwR(m)}`).join(' · ')}${rwCut?'<br>Menampilkan 26 minggu terakhir dari periode yang dipilih.':''}</div>
 <div class="lb">Skala grafik</div><div class="g3">${[['100','Skala 100%'],['auto','Otomatis']].map(([k,l])=>`<button class="chip ${rwSc===k?'on':''}" onclick="rwSc='${k}';render(true)">${l}</button>`).join('')}</div>
-<div class="rwn">${cats.some(c=>c.mu)?'Grafik paling atas = gabungan semua lokasi (axis Lokasi + Week), di bawahnya per lokasi. ':''}Geser grafik ke samping bila periode panjang.</div></div>`
-  +rwSafe(()=>rwVP(rs,W,cats),'Verifikasi Proses')+rwSafe(()=>rwRK(rs,W,cats),'Rokok Display')+rwSafe(()=>rwPM(rs,W,cats),'Premium')+rwSafe(()=>rwOS(a,W,cats),'OS Berat')+rwSafe(()=>rwIPQC(a,cats),'IPQC')}
-function raCard(rs){const M={},G=(l,id)=>{const k=l+'|'+id;return M[k]=M[k]||{l,id,os:[],ps:0,pq:0,ak:0,pl:0,hv:false,da:[]}};
+<div class="rwn">${OPT.lokasi.length>1?'Setiap laporan: grafik gabungan semua lokasi di atas, lalu per lokasi. ':''}Geser grafik ke samping bila periode panjang.</div></div>`
+  +rwSafe(()=>rwVP(rs,W),'Verifikasi Proses')+rwSafe(()=>rwRK(rs,W),'Rokok Display')+rwSafe(()=>rwPM(rs,W),'Premium')+rwSafe(()=>rwOS(a,W),'OS Berat')+rwSafe(()=>rwIPQC(a,W),'IPQC')}
+function raCard(rs,lk){const M={},G=(l,id)=>{const k=l+'|'+id;return M[k]=M[k]||{l,id,os:[],ps:0,pq:0,ak:0,pl:0,hv:false,da:[]}};
   osList(rs).forEach(x=>{if(x.r.idn)G(x.r.lokasi,x.r.idn).os.push(x)});
   pmList(rs).forEach(x=>{if(x.nb){const o=G(x.r.lokasi,x.nb);o.ps+=x.s;o.pq+=x.q;o.ak+=x.ak;o.pl+=x.pl;if(x.hv)o.hv=true}});
   daList(rs).forEach(x=>{G(x.r.lokasi,x.id).da.push(...nn(x.iv))});
@@ -402,9 +440,11 @@ function raCard(rs){const M={},G=(l,id)=>{const k=l+'|'+id;return M[k]=M[k]||{l,
    vw:WV.map(w=>{const t=tally(vp.filter(r=>r.lokasi===o.l&&String(r.idn)===String(o.id)&&r.waktu===w));return t.p?t.pct:null})})).sort((x,y)=>(y.t.vis==null?-1:y.t.vis)-(x.t.vis==null?-1:x.t.vis)||(x.id<y.id?-1:1));
   if(!L.length)return '<div class="card sub">Belum ada data Result All by ID pada filter ini.</div>';
   const c=(v,g)=>`<td class="${cc(v,g)}">${nk(v)}</td>`,p1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',','),
-  rw=o=>`<tr><td>${esc((OPT.lokasi.length>1&&!flt.lokasi?o.l+' ':'')+o.id)}</td>${c(o.t.vis,10)}${c(o.t.BUH,6)}${c(o.t.KUH,6)}${c(o.t.BUB,3)}${c(o.t.KUB,6)}${c(o.t.KP,14)}${c(o.t.RK,14)}<td class="${o.pos==null?'':o.pos>=80?'ok':'bad'}">${o.pos==null?'–':p1(o.pos)}</td>${o.vw.map(v=>`<td class="${v==null?'':sev(v)}">${v==null?'–':p1(v)}</td>`).join('')}<td class="${o.pr==null?'':sev(o.pr)}">${o.pr==null?'–':p1(o.pr)}</td><td>${o.vr==null?'–':(o.vr>0?'+':'')+o.vr}</td><td>${fm(o.ab)}</td></tr>`;
-  return `<div class="card tcard"><div class="lb">Result All by ID · ${L.length} ID · urut TNK Vis tertinggi</div><div class="scroll" style="max-height:68vh;overflow-y:auto;overflow-x:auto"><table class="dtb fx bd hs" style="min-width:620px"><tr><th rowspan="2">${OPT.lokasi.length>1&&!flt.lokasi?'Lokasi<br>ID/NBK':(idShort(flt.lokasi||OPT.lokasi[0]))}</th><th colspan="7">TNK</th><th rowspan="2">%<br>OS</th><th colspan="3">% Temuan VP</th><th rowspan="2">Prem<br>%Rej</th><th rowspan="2">Var<br>Prem</th><th rowspan="2">Ambri<br>Avg</th></tr><tr><th>Vis</th><th>BUH</th><th>KUH</th><th>BUB</th><th>KUB</th><th>KP</th><th>RK</th><th>Pra</th><th>In</th><th>End</th></tr>${L.map(rw).join('')}</table></div><div class="sub" style="margin-top:6px">Merah = di atas target (Vis 10 · KP/RK 14 · BUH/KUH/KUB 6 · BUB 3); %OS merah bila &lt; 80%, hijau bila ≥ 80%. % Temuan VP (Verifikasi Proses) = poin temuan ÷ poin diperiksa per ID pada Pra / In / End Proses (hijau ≤5 · kuning ≤15 · merah &gt;15). Var Prem = Akt Prem − Plan Prem. Ambri Avg = rata-rata jarak antar ambri (menit).</div></div>`}
-function vDashRes(){const rs=fr();return dashFilter()+rwSafe(()=>rwAll(rs),'Weekly')+'<div class="sec" style="--c:#c0262d">Result All by ID</div>'+rwSafe(()=>raCard(rs),'Result All by ID')+shareCard()}
+  rw=o=>`<tr><td>${esc((OPT.lokasi.length>1&&!lk?o.l+' ':'')+o.id)}</td>${c(o.t.vis,10)}${c(o.t.BUH,6)}${c(o.t.KUH,6)}${c(o.t.BUB,3)}${c(o.t.KUB,6)}${c(o.t.KP,14)}${c(o.t.RK,14)}<td class="${o.pos==null?'':o.pos>=80?'ok':'bad'}">${o.pos==null?'–':p1(o.pos)}</td>${o.vw.map(v=>`<td class="${v==null?'':sev(v)}">${v==null?'–':p1(v)}</td>`).join('')}<td class="${o.pr==null?'':sev(o.pr)}">${o.pr==null?'–':p1(o.pr)}</td><td>${o.vr==null?'–':(o.vr>0?'+':'')+o.vr}</td><td>${fm(o.ab)}</td></tr>`;
+  return `<div class="card tcard"><div class="lb">Result All by ID · ${L.length} ID · urut TNK Vis tertinggi</div><div class="scroll" style="max-height:68vh;overflow-y:auto;overflow-x:auto"><table class="dtb fx bd hs" style="min-width:620px"><tr><th rowspan="2">${OPT.lokasi.length>1&&!lk?'Lokasi<br>ID/NBK':(idShort(lk||OPT.lokasi[0]))}</th><th colspan="7">TNK</th><th rowspan="2">%<br>OS</th><th colspan="3">% Temuan VP</th><th rowspan="2">Prem<br>%Rej</th><th rowspan="2">Var<br>Prem</th><th rowspan="2">Ambri<br>Avg</th></tr><tr><th>Vis</th><th>BUH</th><th>KUH</th><th>BUB</th><th>KUB</th><th>KP</th><th>RK</th><th>Pra</th><th>In</th><th>End</th></tr>${L.map(rw).join('')}</table></div><div class="sub" style="margin-top:6px">Merah = di atas target (Vis 10 · KP/RK 14 · BUH/KUH/KUB 6 · BUB 3); %OS merah bila &lt; 80%, hijau bila ≥ 80%. % Temuan VP (Verifikasi Proses) = poin temuan ÷ poin diperiksa per ID pada Pra / In / End Proses (hijau ≤5 · kuning ≤15 · merah &gt;15). Var Prem = Akt Prem − Plan Prem. Ambri Avg = rata-rata jarak antar ambri (menit).</div></div>`}
+function vDashRes(){const rs0=rows.filter(r=>(!flt.from||r.tanggal>=flt.from)&&(!flt.to||r.tanggal<=flt.to)),rsID=raLk?rs0.filter(r=>r.lokasi===raLk):rs0,
+  chips=OPT.lokasi.length>1?`<div class="card dcf"><div class="lb">Lokasi · Result All by ID</div><div class="g5">${['',...OPT.lokasi].map(l=>`<button class="chip ${raLk===l?'on':''}" onclick="raLk='${l}';render(true)">${l||'Semua'}</button>`).join('')}</div></div>`:'';
+  return dashFilter(1)+rwSafe(()=>rwAll(rs0),'Weekly')+'<div class="sec" style="--c:#c0262d">Result All by ID</div>'+chips+rwSafe(()=>raCard(rsID,raLk),'Result All by ID')+shareCard()}
 function rwFit(){try{document.body.classList.toggle('dsh',tab==='dash')}catch(e){}
   try{document.querySelectorAll('#app table.dtb').forEach(t=>{let top=0;for(const tr of t.rows){const cs=[...tr.cells];if(!cs.length||!cs.every(c=>c.tagName==='TH'))break;cs.forEach(c=>{c.style.position='sticky';c.style.top=top+'px';c.style.zIndex=(c.cellIndex===0&&t.classList.contains('stk'))?4:3;c.style.background='var(--sf2)'});top+=tr.offsetHeight}})}catch(e){}}
 
@@ -549,9 +589,9 @@ function pmDmCard(a){const top3=(f,l)=>{const m={};a.forEach(x=>{const k=f(x),o=
 tb=r=>`<div class="scroll" style="max-height:60vh;overflow:auto"><table class="dtb cp"><tr><th></th><th>Reject</th><th>#1</th><th>#2</th><th>#3</th></tr>${r.map(o=>`<tr><td>${esc(o.k)}</td><td>${o.q}</td>${[0,1,2].map(i=>`<td>${o.t[i]?esc(o.t[i][0])+' <small>('+o.t[i][1]+')</small>':'–'}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const body=pmDm==='Lokasi'?tb(top3(x=>x.r.lokasi,99)):pmDm==='ID'?`<div class="sub" style="margin-bottom:6px">Jumlah ID mengikuti pilihan "Tampilkan NBK/ID" di atas.</div>${tb(top3(x=>x.id,pmTop||99999))}`:dmx(a.map(x=>({d:x.d,l:x.r.lokasi,w:1})),3);
 return `<div class="card"><div class="lb">3 Defect terbanyak (jumlah temuan per defect)</div><div class="chip-row chips">${['Keseluruhan','Lokasi','ID'].map(v=>`<button class="chip ${pmDm===v?'on':''}" onclick="pmDm='${v}';render(true)">${v}</button>`).join('')}</div><div style="margin-top:8px">${body}</div></div>`}
-function dashFilter(){return `<div class="card dcf"><div class="lb">Periode data</div><div class="g4">${[[1,'Hari ini'],[7,'7 hari'],[30,'30 hari'],[0,'Semua']].map(([n,l])=>`<button class="chip ${rOn(n)?'on':''}" onclick="setR(${n})">${l}</button>`).join('')}</div>
+function dashFilter(nl){return `<div class="card dcf"><div class="lb">Periode data</div><div class="g4">${[[1,'Hari ini'],[7,'7 hari'],[30,'30 hari'],[0,'Semua']].map(([n,l])=>`<button class="chip ${rOn(n)?'on':''}" onclick="setR(${n})">${l}</button>`).join('')}</div>
 <div class="row2" style="margin-top:10px"><input type="date" value="${flt.from}" onchange="flt.from=this.value;need(flt.from);render(true);dlh()"><input type="date" value="${flt.to}" onchange="flt.to=this.value;render(true);dlh()"></div>
-${OPT.lokasi.length>1?`<div class="lb">Lokasi</div><div class="g5">${['',...OPT.lokasi].map(l=>`<button class="chip ${flt.lokasi===l?'on':''}" onclick="flt.lokasi='${l}';render(true)">${l||'Semua'}</button>`).join('')}</div>`:''}${MULTI?'<div class="sub" style="margin-top:5px;font-size:10.5px">Real-time dari 4 lokasi</div>':`<div class="sub" style="margin-top:5px;font-size:10.5px">Data dimuat: ${loadFrom?'sejak '+fd(loadFrom):'semua'}</div>`}</div>`}
+${OPT.lokasi.length>1&&!nl?`<div class="lb">Lokasi</div><div class="g5">${['',...OPT.lokasi].map(l=>`<button class="chip ${flt.lokasi===l?'on':''}" onclick="flt.lokasi='${l}';render(true)">${l||'Semua'}</button>`).join('')}</div>`:''}${MULTI?'<div class="sub" style="margin-top:5px;font-size:10.5px">Real-time dari 4 lokasi</div>':`<div class="sub" style="margin-top:5px;font-size:10.5px">Data dimuat: ${loadFrom?'sejak '+fd(loadFrom):'semua'}</div>`}</div>`}
 const dr=()=>rows.filter(r=>(!df.from||r.tanggal>=df.from)&&(!df.to||r.tanggal<=df.to)&&(!df.lokasi||r.lokasi===df.lokasi)&&(!df.ver||r.verifikator===df.ver)&&(!df.batch||r.periode===df.batch)&&(!df.lap||lapOf(r)===df.lap));
 function dataFilter(){const o=(arr,k,all)=>`<select onchange="df.${k}=this.value;render(true)"><option value="">${all}</option>${arr.map(v=>`<option ${df[k]===v?'selected':''}>${v}</option>`).join('')}</select>`;
 return `<div class="card"><div class="row2"><div><div class="lb" style="margin:0 0 4px">Dari</div><input type="date" value="${df.from}" onchange="df.from=this.value;need(df.from);render(true)"></div><div><div class="lb" style="margin:0 0 4px">Sampai</div><input type="date" value="${df.to}" onchange="df.to=this.value;render(true)"></div></div>
