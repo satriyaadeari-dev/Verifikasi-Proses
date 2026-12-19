@@ -116,7 +116,7 @@ function ptsHtml(c){if(!c.groups)return `<div class="card"><div class="lb">Point
 const u=c.groups.map(g=>g.pts.some(p=>F.poin[p]));
 return `<div class="sub" style="margin:0 4px 8px">√ = sesuai · X = temuan. Proses GM: jika diisi, semua point wajib terisi. Proses PC boleh diisi atau dikosongkan.</div>`+c.groups.map((g,i)=>{const dis=0;return `<div class="card${dis?' lock':''}"><div class="gh"><div class="lb" style="margin:0">${g.n}${i===0&&u[0]?' · '+g.pts.filter(p=>F.poin[p]).length+'/'+g.pts.length:''}</div>${u[i]?`<button class="mini-b" onclick="clr(${i})">Kosongkan</button>`:''}</div>${g.pts.map(p=>ptRow(p,dis)).join('')}</div>`}).join('')}
 function num(k,v){const e=event.target,L=k==='idn'?idMax(F.lokasi):7;F[k]=v.replace(/\D/g,'').slice(0,L);if(e.value!==F[k])e.value=F[k]}
-function render(keep){paintSt();document.getElementById('app').className=tab==='input'?'cmp':tab==='dash'?'dsh':'';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+function render(keep){paintSt();document.getElementById('app').className=tab==='input'?'cmp':tab==='dash'?(dl==='Result'?'dsh':'dsl'):'';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
 const y=window.scrollY;document.getElementById('app').innerHTML=({input:vInput,dash:vDash,data:vData})[tab]();rwFit();if(keep)window.scrollTo(0,y)}
 function selH(cls,on,val){return `<select class="${cls}" onchange="${on}"><option value="">–</option>${DEF.map(d=>`<option${d===val?' selected':''}>${esc(d)}</option>`).join('')}</select>`}
 function osN(i,f,e){const d=e.value.replace(/\D/g,'').slice(0,3),v=d.length>1?d[0]+','+d.slice(1):d;F.os[i][f]=v;if(e.value!==v)e.value=v}
@@ -282,29 +282,13 @@ function progLine(){const L=F.laporan,v=F.verifikator,d=today(),vp=L==='Verifika
 .rwac{font-size:8px;line-height:1.3;padding:3px;border-left:1px solid var(--ln);word-break:break-word;color:var(--tx)}
 .rwac b{color:var(--gold)}
 .rwchips{display:flex;gap:6px}.rwchips .chip{flex:0 0 auto;min-width:76px;padding:8px 14px;font-size:11.5px;text-align:center;border-radius:11px}.rwchips .chip:last-child{margin-left:auto}
-.dgrid .card{padding:10px 11px;margin-bottom:8px;border-radius:15px}
-.dgrid .lb{margin:8px 0 5px;font-size:10px}
-.dgrid .sec{margin:10px 2px 6px}
-.dgrid .k{padding:9px 10px;border-radius:14px}.dgrid .k b{font-size:21px;margin-top:2px}
-.dgrid .big b{font-size:21px}.dgrid .hp{width:42%}
-.dgrid .kpi{gap:6px}.dgrid .ins{padding:7px 9px;margin:5px 0;font-size:12px}.dgrid .bg{margin:4px 0}
-.dgrid svg[width="100%"]{max-height:170px}
 @media(min-width:900px){
-.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
-.dgrid .sd{display:contents}
-.dgrid>.sec,.dgrid>.dcf,.dgrid>.kpi,.dgrid .card.wide{grid-column:1/-1}
-.dgrid>.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
-.dgrid .card{margin-bottom:0}
-.dgrid>div[style*="height:12px"]{display:none}
-.dgrid svg[width="100%"]{max-height:none}
-#app .scroll,#app .tw{max-height:44vh}
-.dgrid .card:has(table.wk),.dgrid .card:has(table.stk){grid-column:1/-1}
-
+#app.dsh .scroll,#app.dsh .tw{max-height:44vh}
 body.dsh{max-width:none}
 body.dsh header,body.dsh main{max-width:1000px;margin-left:auto;margin-right:auto}
 .rwg{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rwg.rw1{grid-template-columns:minmax(0,1fr)}
-#app.dsh svg[width="100%"]{max-width:340px;margin-left:auto;margin-right:auto;display:block}}`;document.head.appendChild(s)})();
+#app.dsh svg[width="100%"],#app.dsl svg[width="100%"]{max-width:340px;margin-left:auto;margin-right:auto;display:block}}`;document.head.appendChild(s)})();
 
 const rwM=s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)},
  rwAdd=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)},
@@ -411,6 +395,7 @@ function rwIPQC(a,W){
   visC=(f,t,vf)=>{const S=T(f,vf);return rwCard('TNK Visual · '+esc(t),rwLine(cw,[{n:'TNK Vis',c:'#c77dff',thr:10,vals:S.map(x=>x?x.vis:null)}],0,{auto:1,unit:'',tg:[{v:10}],under:S.map(x=>x&&x.top.length?x.top.map((z,i)=>`<div>${i+1}. ${esc(z.d)} <b>${nk(z.v)}</b></div>`).join(''):'–')})+'<div class="rwn">Di bawah grafik: top 5 defect Visual per week (nilai TNK).</div>')},
   diaC=(f,t)=>{const S=T(f),g=k=>S.map(x=>x?x[k]:null);return rwCard('Diameter · BUH · KUH · BUB · KUB · '+esc(t),rwLine(cw,[{n:'BUH',c:'#1f9d8a',lt:6,vals:g('BUH')},{n:'KUH',c:'#5aa9ff',lt:6,vals:g('KUH')},{n:'BUB',c:'#e08a1e',lt:3,vals:g('BUB')},{n:'KUB',c:'#c77dff',lt:6,vals:g('KUB')}],0,{auto:1,unit:'',tg:[{v:6},{v:3}]}))},
   berC=(f,t)=>{const S=T(f),g=k=>S.map(x=>x?x[k]:null);return rwCard('Berat · TNK KP &amp; RK · '+esc(t),rwLine(cw,[{n:'TNK KP',c:'#5aa9ff',lt:14,vals:g('KP')},{n:'TNK RK',c:'#e0a030',lt:14,vals:g('RK')}],0,{auto:1,unit:'',tg:[{v:14}],under:S.map(x=>x?`<div>KPL <b>${nk(x.KPL)}</b></div><div>KPH <b>${nk(x.KPH)}</b></div><div>RKL <b>${nk(x.RKL)}</b></div><div>RKH <b>${nk(x.RKH)}</b></div>`:'–')})+'<div class="rwn">Di bawah grafik: KPL · KPH · RKL · RKH per week.</div>')},
+  verC=(f,t)=>{const A=T(f,'KAUR'),B=T(f,'PPRK');return rwCard('TNK Visual · KAUR &amp; PPRK · '+esc(t),rwLine(cw,[{n:'KAUR',c:VC.KAUR||'#5aa9ff',lt:10,vals:A.map(x=>x?x.vis:null)},{n:'PPRK',c:VC.PPRK||'#e0a030',lt:10,vals:B.map(x=>x?x.vis:null)}],0,{auto:1,unit:'',tg:[{v:10}]}))},
   tc=(v,g)=>`<td class="${cc(v,g)}">${nk(v)}</td>`,
   semua=()=>{const R=[];rwLocWeeks(W).forEach(c=>{const s=rwSub(a,c,c.f);if(!s.length)return;const t=tnk(s);R.push(`<tr>${mu?`<td>${esc(c.l)}</td>`:''}${rwWl(c.m)}<td>${s.length}</td>${tc(t.vis,10)}${tc(t.BUH,6)}${tc(t.KUH,6)}${tc(t.BUB,3)}${tc(t.KUB,6)}${tc(t.KP,14)}${tc(t.RK,14)}</tr>`)});
    if(!R.length)return '<div class="sub">Belum ada data pada periode ini.</div>';
@@ -428,8 +413,8 @@ function rwIPQC(a,W){
   if(rwIp==='Semua')h+=`<div class="card"><div class="lb">IPQC · Visual · Diameter · Berat per Lokasi · Week</div>${semua()}</div>`;
   else if(rwIp==='Diameter')h+=`<div class="card"><div class="lb">IPQC · Diameter (BUH · KUH · BUB · KUB) per Lokasi · Week</div>${diaTbl()}</div>`;
   else if(rwIp==='Visual'){
-    h+=(mu?`<div class="rwg rw1">${visC(()=>true,'Gabungan '+L.length+' Lokasi')}</div><div class="rwg">${L.map(l=>visC(rwLf(l),l)).join('')}</div>`:`<div class="rwg rw1">${visC(()=>true,L[0]||'')}</div>`);
-    ['KAUR','PPRK'].forEach(v=>{h+=`<div class="sec" style="--c:#8b5cf6">IPQC Visual · Verifikator ${v}</div>`+(mu?`<div class="rwg">${L.map(l=>visC(rwLf(l),l+' · '+v,v)).join('')}</div>`:`<div class="rwg rw1">${visC(()=>true,(L[0]||'')+' · '+v,v)}</div>`)})}
+    const un=(mu?[{t:'Gabungan '+L.length+' Lokasi',f:()=>true}]:[]).concat(L.map(l=>({t:l,f:rwLf(l)})));
+    h+=`<div class="rwg">${un.map(u=>visC(u.f,u.t)+verC(u.f,u.t)).join('')}</div>`}
   else{const fn=berC;
     h+=(mu?`<div class="rwg">${G.map(g=>fn(g.f,'Gabungan · '+g.t)).join('')}</div><div class="rwg">${L.map(l=>fn(rwLf(l),l)).join('')}</div>`:`<div class="rwg rw1">${fn(()=>true,L[0]||'')}</div>`);
     h+=`<div class="card"><div class="rwn">Target TNK KP/RK 14 (angka hijau ≤ 14, merah &gt; 14). BTR dipisah dari MGT · AREA 2 · AREA 4.</div></div>`}
@@ -456,7 +441,7 @@ function raCard(rs,lk){const M={},G=(l,id)=>{const k=l+'|'+id;return M[k]=M[k]||
 function vDashRes(){const rs0=rows.filter(r=>(!flt.from||r.tanggal>=flt.from)&&(!flt.to||r.tanggal<=flt.to)),rsID=raLk?rs0.filter(r=>r.lokasi===raLk):rs0,
   chips=OPT.lokasi.length>1?`<div class="card dcf"><div class="lb">Lokasi · Result All by ID</div><div class="g5">${['',...OPT.lokasi].map(l=>`<button class="chip ${raLk===l?'on':''}" onclick="raLk='${l}';render(true)">${l||'Semua'}</button>`).join('')}</div></div>`:'';
   return dashFilter(1)+rwSafe(()=>rwAll(rs0),'Weekly')+'<div class="sec" style="--c:#c0262d">Result All by ID</div>'+chips+rwSafe(()=>raCard(rsID,raLk),'Result All by ID')+shareCard()}
-function rwFit(){try{document.body.classList.toggle('dsh',tab==='dash')}catch(e){}
+function rwFit(){try{document.body.classList.toggle('dsh',tab==='dash'&&dl==='Result')}catch(e){}
   try{document.querySelectorAll('#app table.dtb').forEach(t=>{let top=0;for(const tr of t.rows){const cs=[...tr.cells];if(!cs.length||!cs.every(c=>c.tagName==='TH'))break;cs.forEach(c=>{c.style.position='sticky';c.style.top=top+'px';c.style.zIndex=(c.cellIndex===0&&t.classList.contains('stk'))?4:3;c.style.background='var(--sf2)'});top+=tr.offsetHeight}})}catch(e){}}
 
 const ms=a=>({n:a.length,avg:a.length?a.reduce((s,x)=>s+x,0)/a.length:0,sd:sdv(a)});
@@ -465,17 +450,17 @@ function pmList(rs){return rs.filter(r=>lapOf(r)==='Premium').flatMap(r=>(r.prem
 function gPM(a,f){const m={};a.forEach(x=>{const k=f(x)||'-',o=m[k]=m[k]||{k,n:0,s:0,q:0,ak:0,pl:0,hv:false};o.n++;o.s+=x.s;o.q+=x.q;o.ak+=x.ak||0;o.pl+=x.pl||0;if(x.hv)o.hv=true});return Object.values(m).map(o=>({...o,pr:o.s?o.q/o.s*100:0,vr:o.hv?o.ak-o.pl:null}))}
 const mi=a=>`<div class="mini">${a.map(x=>`<div><small>${x[0]}</small><b${x[2]?' style="font-size:16px"':''}>${x[1]}</b></div>`).join('')}</div>`,
 hero=(a,b,l1,l2)=>{const p=b?a/b*100:0;return `<div class="hero2"><div class="hp">${pie3d([{v:Math.min(a,b),c:'#c0262d'},{v:Math.max(b-a,0),c:'#3ecf8e'}])}</div><div class="hl"><div class="big"><b class="dred">${p.toFixed(2)}%</b><small>${l1}</small></div><div class="big"><b style="color:var(--ok)">${Math.max(100-p,0).toFixed(2)}%</b><small>${l2}</small></div></div></div>`},
-insH=a=>`<div class="card wide"><div class="lb">Insight keputusan</div>${a.map(i=>`<div class="ins">${esc(i)}</div>`).join('')}</div>`,
+insH=a=>`<div class="card"><div class="lb">Insight keputusan</div>${a.map(i=>`<div class="ins">${esc(i)}</div>`).join('')}</div>`,
 stat=p=>p<=5?'Terkendali.':p<=15?'Perlu pemantauan.':'Kritis, perlu tindakan korektif.',
 daily=(a,f)=>{const m={};a.forEach(x=>(m[x.r.tanggal]=m[x.r.tanggal]||[]).push(x));return Object.entries(m).sort((x,y)=>x[0]<y[0]?-1:1).map(([k,v])=>({k,v:f(v)}))},
 dmx=(it,top)=>{const m={};it.forEach(x=>x.d.forEach(d=>{const o=m[d]=m[d]||{T:0};o.T+=x.w;o[x.l]=(o[x.l]||0)+x.w}));const r=Object.entries(m).sort((a,b)=>b[1].T-a[1].T).slice(0,top||8);
 return r.length?`<div class="scroll"><table class="dtb"><tr><th>Defect</th>${OPT.lokasi.map(l=>`<th>${l}</th>`).join('')}<th>Total</th></tr>${r.map(([d,o])=>`<tr><td>${esc(d)}</td>${OPT.lokasi.map(l=>`<td>${o[l]||'–'}</td>`).join('')}<td><b>${o.T}</b></td></tr>`).join('')}</table></div>`:'<div class="sub">Tidak ada defect tercatat.</div>'};
 function lt(a,d,z){a=a.slice(-14);if(a.length<2)return '<div class="sub">Butuh minimal 2 hari data untuk tren.</div>';const v=a.map(p=>p.v),lo=z?0:Math.min(...v),sp=(Math.max(...v)-lo)||1,pt=a.map((p,i)=>[16+i*(288/(a.length-1)),100-(p.v-lo)/sp*76]);
 return `<svg viewBox="0 0 320 130" width="100%"><path d="M${pt.map(p=>p.join(',')).join(' L')}" fill="none" stroke="var(--gold)" stroke-width="2.5"/>${pt.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--gold)"/><text x="${p[0]}" y="${p[1]-8}" font-size="8.5" text-anchor="middle" fill="var(--mu)">${a[i].v.toFixed(d)}</text>`).join('')}<text x="16" y="124" font-size="9" fill="var(--mu)">${fd(a[0].k)}</text><text x="304" y="124" font-size="9" text-anchor="end" fill="var(--mu)">${fd(a[a.length-1].k)}</text></svg>`}
-function shareCard(){return `<div class="card wide"><div class="lb">Bagikan &amp; Unduh</div><div class="sub" style="margin-bottom:6px">Nama perangkat (dipakai pada nama file)</div><input value="${esc(devName())}" onchange="try{localStorage.setItem(KP+'dev',this.value.trim())}catch(e){}" style="margin-bottom:12px"><button class="btn" style="margin-bottom:8px" onclick="xl()">Unduh Excel (4 sheet)</button><button class="btn g" style="margin-bottom:8px" onclick="csv()">Unduh CSV (1 file, semua laporan)</button>${adm?`<button class="btn g" style="margin-bottom:8px" onclick="expJ()">Ekspor cadangan (JSON)</button><input type="file" id="impf" accept=".json" style="display:none" onchange="impJ(this.files[0])"><button class="btn g" style="margin-bottom:8px" onclick="document.getElementById('impf').click()">Impor cadangan (JSON)</button>`:''}<button class="btn wa" onclick="shareWA()">Kirim ke WhatsApp (gambar + deskripsi + Excel)</button></div>`}
+function shareCard(){return `<div class="card"><div class="lb">Bagikan &amp; Unduh</div><div class="sub" style="margin-bottom:6px">Nama perangkat (dipakai pada nama file)</div><input value="${esc(devName())}" onchange="try{localStorage.setItem(KP+'dev',this.value.trim())}catch(e){}" style="margin-bottom:12px"><button class="btn" style="margin-bottom:8px" onclick="xl()">Unduh Excel (4 sheet)</button><button class="btn g" style="margin-bottom:8px" onclick="csv()">Unduh CSV (1 file, semua laporan)</button>${adm?`<button class="btn g" style="margin-bottom:8px" onclick="expJ()">Ekspor cadangan (JSON)</button><input type="file" id="impf" accept=".json" style="display:none" onchange="impJ(this.files[0])"><button class="btn g" style="margin-bottom:8px" onclick="document.getElementById('impf').click()">Impor cadangan (JSON)</button>`:''}<button class="btn wa" onclick="shareWA()">Kirim ke WhatsApp (gambar + deskripsi + Excel)</button></div>`}
 let dl='Verifikasi Proses';
 function lapTabs(){const sh={'Verifikasi Proses':'Verifikasi','Durasi Ambri/Sap':'Ambri/Sap'};return `<div class="tabs">${['Verifikasi Proses','OS','IPQC','Premium','Durasi Ambri/Sap','Result'].map(v=>`<button class="chip ${dl===v?'on':''}" onclick="dl='${esc(v)}';render(true);dlh()">${sh[v]||v}</button>`).join('')}</div>`}
-function vDash(){const b=dl==='OS'?vDashOS():dl==='IPQC'?vDashIPQC():dl==='Premium'?vDashPM():dl==='Durasi Ambri/Sap'?vDashDA():dl==='Result'?vDashRes():vDashVP();return lapTabs()+(dl==='Result'?b:'<div class="dgrid">'+b+'</div>')}
+function vDash(){return lapTabs()+(dl==='OS'?vDashOS():dl==='IPQC'?vDashIPQC():dl==='Premium'?vDashPM():dl==='Durasi Ambri/Sap'?vDashDA():dl==='Result'?vDashRes():vDashVP())}
 const sdv=a=>{const n=a.length;if(n<2)return 0;const m=a.reduce((s,x)=>s+x,0)/n;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(n-1))};
 function osBlock(a){
 const n=a.length,bs=a.map(x=>x.b),avg=bs.reduce((s,x)=>s+x,0)/n,sd=sdv(bs),mn=Math.min(...bs),mx=Math.max(...bs),nd=new Set(a.map(x=>x.r.id)).size,ns=(x,y)=>x.k<y.k?-1:1;
