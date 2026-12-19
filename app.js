@@ -281,13 +281,15 @@ function progLine(){const L=F.laporan,v=F.verifikator,d=today(),vp=L==='Verifika
 .dtb.stk th:first-child{z-index:4;background:var(--sf2)}
 .rwac{font-size:8px;line-height:1.3;padding:3px;border-left:1px solid var(--ln);word-break:break-word;color:var(--tx)}
 .rwac b{color:var(--gold)}
-@media(min-width:900px){
+.rwchips{display:flex;gap:6px}.rwchips .chip{flex:0 0 auto;min-width:76px;padding:8px 14px;font-size:11.5px;text-align:center;border-radius:11px}.rwchips .chip:last-child{margin-left:auto}
 .dgrid .card{padding:10px 11px;margin-bottom:8px;border-radius:15px}
 .dgrid .lb{margin:8px 0 5px;font-size:10px}
 .dgrid .sec{margin:10px 2px 6px}
 .dgrid .k{padding:9px 10px;border-radius:14px}.dgrid .k b{font-size:21px;margin-top:2px}
 .dgrid .big b{font-size:21px}.dgrid .hp{width:42%}
 .dgrid .kpi{gap:6px}.dgrid .ins{padding:7px 9px;margin:5px 0;font-size:12px}.dgrid .bg{margin:4px 0}
+.dgrid svg[width="100%"]{max-height:170px}
+@media(min-width:900px){
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
 .dgrid .sd{display:contents}
 .dgrid>.sec,.dgrid>.dcf,.dgrid>.kpi,.dgrid .card.wide{grid-column:1/-1}
@@ -295,13 +297,14 @@ function progLine(){const L=F.laporan,v=F.verifikator,d=today(),vp=L==='Verifika
 .dgrid .card{margin-bottom:0}
 .dgrid>div[style*="height:12px"]{display:none}
 .dgrid svg[width="100%"]{max-height:none}
+#app .scroll,#app .tw{max-height:44vh}
 .dgrid .card:has(table.wk),.dgrid .card:has(table.stk){grid-column:1/-1}
 
 body.dsh{max-width:none}
 body.dsh header,body.dsh main{max-width:1000px;margin-left:auto;margin-right:auto}
 .rwg{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rwg.rw1{grid-template-columns:minmax(0,1fr)}
-#app.dsh svg[width="100%"]{max-width:420px;margin-left:auto;margin-right:auto;display:block}}`;document.head.appendChild(s)})();
+#app.dsh svg[width="100%"]{max-width:340px;margin-left:auto;margin-right:auto;display:block}}`;document.head.appendChild(s)})();
 
 const rwM=s=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)},
  rwAdd=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)},
@@ -315,13 +318,14 @@ function rwList(ds){let f=flt.from,t=flt.to;const s=ds.slice().sort();if(!f)f=s[
   const o=[];let m=rwM(f);const e=rwM(t);for(let n=0;m<=e&&n<120;n++,m=rwAdd(m,7))o.push(m);if(o.length>26){rwCut=o.length-26;return o.slice(-26)}return o}
 function rwSub(a,c,f){let g=rwGc.get(a);if(!g){g={};a.forEach(x=>{const r=x.r||x,m=rwK(r.tanggal);(g[m]=g[m]||[]).push(x)});rwGc.set(a,g)}
   const o=g[c.m]||[];return f?o.filter(f):o}
-const rwSafe=(f,n)=>{try{return f()}catch(e){console.error(e);return `<div class="card sub">Bagian ${n} gagal dimuat (${esc(e.message||e)}).</div>`}},
+const rwLap=()=>{try{return window.innerWidth>=900}catch(e){return false}},
+ rwSafe=(f,n)=>{try{return f()}catch(e){console.error(e);return `<div class="card sub">Bagian ${n} gagal dimuat (${esc(e.message||e)}).</div>`}},
  rwNice=v=>[5,10,20,25,50,100].find(x=>x>=v*1.15)||100,
  rwNice2=v=>{if(!(v>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),r=v/p;return[1,2,2.5,5,10].find(x=>x>=r-1e-9)*p},
  rwAx=(ser,vr)=>{const vs=ser.flatMap(q=>q.vals).filter(v=>v!=null),m=rwSc==='100'?100:rwNice(Math.max(vr?10:5,...vs.map(Math.abs)));return{mn:vr?-m:0,mx:m,tk:vr?[-m,-m/2,0,m/2,m]:[0,m/4,m/2,m*3/4,m]}},
  rwCw=W=>W.map(m=>({m,w:rwL(m)})),
  rwWl=m=>`<td><b>${rwL(m)}</b><small>${rwR(m)}</small></td>`,
- rwTbl=h=>`<div class="scroll" style="max-height:60vh;overflow:auto"><table class="dtb cp stk rwt">${h}</table></div>`,
+ rwTbl=h=>`<div class="scroll"><table class="dtb cp stk rwt">${h}</table></div>`,
  rwTd=t=>t?`<td class="${sev(t.pct)}">${rwP(t.pct)}<small>${t.t}/${t.p}</small></td>`:'<td>–</td>',
  rwLf=l=>x=>(x.r||x).lokasi===l,rwWS=(rows,W,f)=>W.map(m=>rwSub(rows,{m},f)),
  rwCard=(t,b)=>`<div class="card"><div class="lb">${t}</div>${b}</div>`,
@@ -335,7 +339,7 @@ function rwLine(cats,ser,vr,o){o=o||{};
   if(!ser.some(q=>q.vals.some(v=>v!=null)))return '<div class="sub">Belum ada data pada periode ini.</div>';
   const n=cats.length,tg=o.tg||[],un=o.unit==null?'%':o.unit;let mn,mx,tk;
   if(o.auto){const vs=ser.flatMap(q=>q.vals).filter(v=>v!=null).concat(tg.map(t=>t.v)),m=rwNice2(Math.max(...vs)*1.2);mn=0;mx=m;tk=[0,m/4,m/2,m*3/4,m]}else{const a=rwAx(ser,vr);mn=a.mn;mx=a.mx;tk=a.tk}
-  const pL=38,pR=12,pT=16,pH=130,pB=28,st=Math.max(o.under?92:(n>6?46:56),Math.ceil((300-pL-pR)/n)),W=pL+pR+n*st,H=pT+pH+pB,
+  const pL=38,pR=12,pT=16,pH=rwLap()?98:130,pB=28,st=Math.max(o.under?92:(n>6?46:56),Math.ceil((300-pL-pR)/n)),W=pL+pR+n*st,H=pT+pH+pB,
   X=i=>pL+st*(i+.5),Y=v=>pT+pH*(1-(Math.min(mx,Math.max(mn,v))-mn)/(mx-mn)),tf=v=>(Math.round(v*100)/100).toString().replace('.',',')+un,RD='#ff6b6b',GN='#3ecf8e',
   cof=(q,v)=>q.thr!=null?(v>q.thr?RD:GN):q.lt!=null?(v>q.lt?RD:GN):q.c,hasT=ser.some(q=>q.thr!=null||q.lt!=null);
   let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block" role="img">`;
@@ -350,10 +354,10 @@ function rwLine(cats,ser,vr,o){o=o||{};
     p.forEach(z=>{let ly=z.y-6;if(ly<last+10)ly=last+10;last=ly;s+=`<text x="${X(i)}" y="${ly}" font-size="8" font-weight="700" text-anchor="middle" fill="${cof(z.q,z.v)}" style="paint-order:stroke;stroke:var(--sf);stroke-width:2.4px;stroke-linejoin:round">${z.q.sg&&z.v>0?'+':''}${rwP(z.v)}</text>`});
     s+=`<text x="${X(i)}" y="${pT+pH+15}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--tx)">${esc(c.w)}</text>`});
   const ud=o.under?`<div style="display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));margin:0 ${(pR/W*100).toFixed(3)}% 0 ${(pL/W*100).toFixed(3)}%">${o.under.map(h=>`<div class="rwac">${h}</div>`).join('')}</div>`:'';
-  return `<div class="rwl">${ser.map(q=>`<span><i style="background:${q.c}"></i>${esc(q.n)}</span>`).join('')}${hasT?'<span><i style="background:#3ecf8e"></i>≤ target</span><span><i style="background:#ff6b6b"></i>&gt; target</span>':''}</div><div class="rwc"><div style="width:100%;min-width:${W}px;max-width:${Math.round(W*1.35)}px;margin:0 auto">${s}</svg>${ud}</div></div>`}
+  return `<div class="rwl">${ser.map(q=>`<span><i style="background:${q.c}"></i>${esc(q.n)}</span>`).join('')}${hasT?'<span><i style="background:#3ecf8e"></i>≤ target</span><span><i style="background:#ff6b6b"></i>&gt; target</span>':''}</div><div class="rwc"><div style="width:100%;min-width:${W}px;max-width:${Math.round(W*(rwLap()?1.1:1.35))}px;margin:0 auto">${s}</svg>${ud}</div></div>`}
 function rwStack(cols,segs){
-  const n=cols.length,pL=30,pR=8,pT=12,pH=130,pB=34,st=Math.max(n>6?46:58,Math.ceil((280-pL-pR)/n)),W=pL+pR+n*st,H=pT+pH+pB,bw=st*.64,Y=v=>pT+pH*(1-v/100);
-  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;max-width:${Math.round(W*1.35)}px" role="img">`;
+  const n=cols.length,pL=30,pR=8,pT=12,pH=rwLap()?98:130,pB=34,st=Math.max(n>6?46:58,Math.ceil((280-pL-pR)/n)),W=pL+pR+n*st,H=pT+pH+pB,bw=st*.64,Y=v=>pT+pH*(1-v/100);
+  let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;max-width:${Math.round(W*(rwLap()?1.1:1.35))}px" role="img">`;
   [0,25,50,75,100].forEach(t=>{s+=`<line x1="${pL}" x2="${W-pR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--mu)" stroke-opacity=".22"/><text x="${pL-4}" y="${Y(t)+3}" font-size="8" text-anchor="end" fill="var(--mu)">${t}%</text>`});
   cols.forEach((c,i)=>{const x=pL+st*i+(st-bw)/2;let acc=0;
     if(c.n)segs.forEach((g,k)=>{const v=c.v[k];if(!(v>0))return;const y1=Y(acc+v),h=Y(acc)-y1;s+=`<rect x="${x}" y="${y1}" width="${bw}" height="${h}" fill="${g.c}"/>`;
@@ -376,7 +380,7 @@ function rwVP(rs,W){
   tb=rwTbl(`<tr>${mu?'<th>Lokasi</th>':''}<th>Week</th><th>Pra<br>Proses</th><th>In<br>Proses</th><th>End<br>Proses</th><th>Total</th>${vs.map(v=>`<th>${v}</th>`).join('')}</tr>`+rwLocWeeks(W).map(c=>{const s=rwSub(vp,c,c.f);return `<tr>${mu?`<td>${esc(c.l)}</td>`:''}${rwWl(c.m)}${ws.map(w=>rwTd(tl(s,w))).join('')}${rwTd(tl(s))}${vs.map(v=>rwTd(tl(s.filter(r=>r.verifikator===v)))).join('')}</tr>`}).join(''));
   return `<div class="sec" style="--c:#c9a24b">Data Verifikasi Proses · % temuan mingguan</div>
 <div class="card"><div class="lb">Tabel % temuan (temuan/poin diperiksa) · Pra · In · End · per verifikator</div>${tb}<div class="rwn">Urut per Lokasi lalu Week. Hijau ≤5% · Kuning ≤15% · Merah &gt;15%. Angka kecil = temuan/poin diperiksa. Grafik gabungan = seluruh temuan ÷ seluruh poin dari semua lokasi pada week tersebut.</div></div>`
-  +rwBlk(cards.slice(0,2),cards.slice(2))}
+  +rwBlk([],cards)}
 /* ---- Rokok Display ---- */
 function rwRK(rs,W){
   const vp=rs.filter(isVP).filter(r=>+r.sampel>0),cw=rwCw(W),mu=rwMu(),
@@ -410,17 +414,25 @@ function rwIPQC(a,W){
   tc=(v,g)=>`<td class="${cc(v,g)}">${nk(v)}</td>`,
   semua=()=>{const R=[];rwLocWeeks(W).forEach(c=>{const s=rwSub(a,c,c.f);if(!s.length)return;const t=tnk(s);R.push(`<tr>${mu?`<td>${esc(c.l)}</td>`:''}${rwWl(c.m)}<td>${s.length}</td>${tc(t.vis,10)}${tc(t.BUH,6)}${tc(t.KUH,6)}${tc(t.BUB,3)}${tc(t.KUB,6)}${tc(t.KP,14)}${tc(t.RK,14)}</tr>`)});
    if(!R.length)return '<div class="sub">Belum ada data pada periode ini.</div>';
-   return rwTbl(`<tr>${mu?'<th rowspan="2">Lokasi</th>':''}<th rowspan="2">Week</th><th rowspan="2">Sampel</th><th rowspan="2">TNK<br>Vis</th><th colspan="4">Diameter</th><th colspan="2">Berat</th></tr><tr><th>BUH</th><th>KUH</th><th>BUB</th><th>KUB</th><th>KP</th><th>RK</th></tr>${R.join('')}`)+'<div class="rwn">Target: Visual 10 · BUH/KUH/KUB 6 · BUB 3 · KP/RK 14 (merah bila di atas target). Urut per Lokasi lalu Week.</div>'};
-  let h=`<div class="sec" style="--c:#8b5cf6">Data IPQC · mingguan</div><div class="card"><div class="lb">Tampilkan</div><div class="g4">${['Visual','Diameter','Berat','Semua'].map(v=>`<button class="chip ${rwIp===v?'on':''}" onclick="rwIp='${v}';render(true)">${v}</button>`).join('')}</div></div>`;
+   return rwTbl(`<tr>${mu?'<th rowspan="2">Lokasi</th>':''}<th rowspan="2">Week</th><th rowspan="2">Sampel</th><th rowspan="2">TNK<br>Vis</th><th colspan="4">Diameter</th><th colspan="2">Berat</th></tr><tr><th>BUH</th><th>KUH</th><th>BUB</th><th>KUB</th><th>KP</th><th>RK</th></tr>${R.join('')}`)+'<div class="rwn">Target: Visual 10 · BUH/KUH/KUB 6 · BUB 3 · KP/RK 14 (merah bila di atas target). Urut per Lokasi lalu Week.</div>'},
+  diaTbl=()=>{const TT=L.map(l=>W.map(m=>{const s=rwSub(a,{m},rwLf(l));return s.length?tnk(s):null}));
+   if(!TT.some(r=>r.some(x=>x)))return '<div class="sub">Belum ada data pada periode ini.</div>';
+   const bl=i=>i===0?' style="border-left:2px solid var(--ln)"':'',
+   h1=`<tr><th rowspan="2">TNK<br>target</th>${L.map(l=>`<th colspan="${W.length}"${bl(0)}>${esc(l)}</th>`).join('')}</tr>`,
+   h2='<tr>'+L.map(()=>W.map((m,i)=>`<th${bl(i)}>${rwS(m)}</th>`).join('')).join('')+'</tr>',
+   body=[['BUH',6],['KUH',6],['BUB',3],['KUB',6]].map(([k,t])=>`<tr><td>${k}<small>≤ ${t}</small></td>${TT.map(r=>r.map((x,i)=>{const v=x?x[k]:null;return `<td${bl(i)}>${v==null?'–':`<b style="color:${v>t?'#ff6b6b':'#3ecf8e'}">${nk(v)}</b>`}</td>`}).join('')).join('')}</tr>`).join('');
+   return rwTbl(h1+h2+body)+'<div class="rwn">Merah = di atas target · Hijau = di bawah/sama dengan target. Target BUH/KUH/KUB 6 · BUB 3.</div>'};
+  let h=`<div class="sec" style="--c:#8b5cf6">Data IPQC · mingguan</div><div class="card"><div class="lb">Tampilkan</div><div class="rwchips">${['Visual','Diameter','Berat','Semua'].map(v=>`<button class="chip ${rwIp===v?'on':''}" onclick="rwIp='${v}';render(true)">${v}</button>`).join('')}</div></div>`;
   const grid=(fn,verif)=>{const top=!mu?[fn(()=>true,L[0]||'',verif)]:null;
     return top?`<div class="rwg rw1">${top.join('')}</div>`:`<div class="rwg">${L.map(l=>fn(rwLf(l),l,verif)).join('')}</div>`};
   if(rwIp==='Semua')h+=`<div class="card"><div class="lb">IPQC · Visual · Diameter · Berat per Lokasi · Week</div>${semua()}</div>`;
+  else if(rwIp==='Diameter')h+=`<div class="card"><div class="lb">IPQC · Diameter (BUH · KUH · BUB · KUB) per Lokasi · Week</div>${diaTbl()}</div>`;
   else if(rwIp==='Visual'){
     h+=(mu?`<div class="rwg rw1">${visC(()=>true,'Gabungan '+L.length+' Lokasi')}</div><div class="rwg">${L.map(l=>visC(rwLf(l),l)).join('')}</div>`:`<div class="rwg rw1">${visC(()=>true,L[0]||'')}</div>`);
     ['KAUR','PPRK'].forEach(v=>{h+=`<div class="sec" style="--c:#8b5cf6">IPQC Visual · Verifikator ${v}</div>`+(mu?`<div class="rwg">${L.map(l=>visC(rwLf(l),l+' · '+v,v)).join('')}</div>`:`<div class="rwg rw1">${visC(()=>true,(L[0]||'')+' · '+v,v)}</div>`)})}
-  else{const fn=rwIp==='Diameter'?diaC:berC;
+  else{const fn=berC;
     h+=(mu?`<div class="rwg">${G.map(g=>fn(g.f,'Gabungan · '+g.t)).join('')}</div><div class="rwg">${L.map(l=>fn(rwLf(l),l)).join('')}</div>`:`<div class="rwg rw1">${fn(()=>true,L[0]||'')}</div>`);
-    h+=`<div class="card"><div class="rwn">${rwIp==='Diameter'?'Target BUH/KUH/KUB 6, BUB 3 (angka hijau ≤ target, merah &gt; target). BTR dipisah dari MGT · AREA 2 · AREA 4.':'Target TNK KP/RK 14 (angka hijau ≤ 14, merah &gt; 14). BTR dipisah dari MGT · AREA 2 · AREA 4.'}</div></div>`}
+    h+=`<div class="card"><div class="rwn">Target TNK KP/RK 14 (angka hijau ≤ 14, merah &gt; 14). BTR dipisah dari MGT · AREA 2 · AREA 4.</div></div>`}
   return h}
 function rwAll(rs){
   const W=rwList(rs.map(r=>r.tanggal));
@@ -440,7 +452,7 @@ function raCard(rs,lk){const M={},G=(l,id)=>{const k=l+'|'+id;return M[k]=M[k]||
   if(!L.length)return '<div class="card sub">Belum ada data Result All by ID pada filter ini.</div>';
   const c=(v,g)=>`<td class="${cc(v,g)}">${nk(v)}</td>`,p1=v=>(Math.round(v*10)/10).toFixed(1).replace('.',','),
   rw=o=>`<tr><td>${esc((OPT.lokasi.length>1&&!lk?o.l+' ':'')+o.id)}</td>${c(o.t.vis,10)}${c(o.t.BUH,6)}${c(o.t.KUH,6)}${c(o.t.BUB,3)}${c(o.t.KUB,6)}${c(o.t.KP,14)}${c(o.t.RK,14)}<td class="${o.pos==null?'':o.pos>=80?'ok':'bad'}">${o.pos==null?'–':p1(o.pos)}</td>${o.vw.map(v=>`<td class="${v==null?'':sev(v)}">${v==null?'–':p1(v)}</td>`).join('')}<td class="${o.pr==null?'':sev(o.pr)}">${o.pr==null?'–':p1(o.pr)}</td><td>${o.vr==null?'–':(o.vr>0?'+':'')+o.vr}</td><td>${fm(o.ab)}</td></tr>`;
-  return `<div class="card tcard"><div class="lb">Result All by ID · ${L.length} ID · urut TNK Vis tertinggi</div><div class="scroll" style="max-height:68vh;overflow-y:auto;overflow-x:auto"><table class="dtb fx bd hs" style="min-width:620px"><tr><th rowspan="2">${OPT.lokasi.length>1&&!lk?'Lokasi<br>ID/NBK':(idShort(lk||OPT.lokasi[0]))}</th><th colspan="7">TNK</th><th rowspan="2">%<br>OS</th><th colspan="3">% Temuan VP</th><th rowspan="2">Prem<br>%Rej</th><th rowspan="2">Var<br>Prem</th><th rowspan="2">Ambri<br>Avg</th></tr><tr><th>Vis</th><th>BUH</th><th>KUH</th><th>BUB</th><th>KUB</th><th>KP</th><th>RK</th><th>Pra</th><th>In</th><th>End</th></tr>${L.map(rw).join('')}</table></div><div class="sub" style="margin-top:6px">Merah = di atas target (Vis 10 · KP/RK 14 · BUH/KUH/KUB 6 · BUB 3); %OS merah bila &lt; 80%, hijau bila ≥ 80%. % Temuan VP (Verifikasi Proses) = poin temuan ÷ poin diperiksa per ID pada Pra / In / End Proses (hijau ≤5 · kuning ≤15 · merah &gt;15). Var Prem = Akt Prem − Plan Prem. Ambri Avg = rata-rata jarak antar ambri (menit).</div></div>`}
+  return `<div class="card tcard"><div class="lb">Result All by ID · ${L.length} ID · urut TNK Vis tertinggi</div><div class="scroll" style="overflow-y:auto;overflow-x:auto"><table class="dtb fx bd hs" style="min-width:620px"><tr><th rowspan="2">${OPT.lokasi.length>1&&!lk?'Lokasi<br>ID/NBK':(idShort(lk||OPT.lokasi[0]))}</th><th colspan="7">TNK</th><th rowspan="2">%<br>OS</th><th colspan="3">% Temuan VP</th><th rowspan="2">Prem<br>%Rej</th><th rowspan="2">Var<br>Prem</th><th rowspan="2">Ambri<br>Avg</th></tr><tr><th>Vis</th><th>BUH</th><th>KUH</th><th>BUB</th><th>KUB</th><th>KP</th><th>RK</th><th>Pra</th><th>In</th><th>End</th></tr>${L.map(rw).join('')}</table></div><div class="sub" style="margin-top:6px">Merah = di atas target (Vis 10 · KP/RK 14 · BUH/KUH/KUB 6 · BUB 3); %OS merah bila &lt; 80%, hijau bila ≥ 80%. % Temuan VP (Verifikasi Proses) = poin temuan ÷ poin diperiksa per ID pada Pra / In / End Proses (hijau ≤5 · kuning ≤15 · merah &gt;15). Var Prem = Akt Prem − Plan Prem. Ambri Avg = rata-rata jarak antar ambri (menit).</div></div>`}
 function vDashRes(){const rs0=rows.filter(r=>(!flt.from||r.tanggal>=flt.from)&&(!flt.to||r.tanggal<=flt.to)),rsID=raLk?rs0.filter(r=>r.lokasi===raLk):rs0,
   chips=OPT.lokasi.length>1?`<div class="card dcf"><div class="lb">Lokasi · Result All by ID</div><div class="g5">${['',...OPT.lokasi].map(l=>`<button class="chip ${raLk===l?'on':''}" onclick="raLk='${l}';render(true)">${l||'Semua'}</button>`).join('')}</div></div>`:'';
   return dashFilter(1)+rwSafe(()=>rwAll(rs0),'Weekly')+'<div class="sec" style="--c:#c0262d">Result All by ID</div>'+chips+rwSafe(()=>raCard(rsID,raLk),'Result All by ID')+shareCard()}
